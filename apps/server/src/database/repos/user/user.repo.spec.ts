@@ -138,3 +138,18 @@ describe('UserRepo findActiveNamesByIds', () => {
     expect(queries).toHaveLength(0);
   });
 });
+
+describe('UserRepo updatePreferences', () => {
+  it('writes several preferences in a single statement', async () => {
+    const { repo, queries } = buildRepo();
+
+    await repo.updatePreferences('u-1', {
+      editorToolbar: true,
+      editorFloatingToolbar: false,
+    });
+
+    expect(queries).toHaveLength(1);
+    expect(queries[0].sql).toContain(`'editorToolbar'`);
+    expect(queries[0].sql).toContain(`'editorFloatingToolbar'`);
+  });
+});

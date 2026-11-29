@@ -6,6 +6,7 @@ import {
   IconBold,
   IconCode,
   IconCursorText,
+  IconEraser,
   IconItalic,
   IconStrikethrough,
   IconUnderline,
@@ -39,6 +40,7 @@ import {
   userAtom,
   workspaceAtom,
 } from "@/features/user/atoms/current-user-atom";
+import { isFloatingToolbarEnabled } from "@/features/user/user-preferences.utils";
 
 export interface BubbleMenuItem {
   name: string;
@@ -60,8 +62,9 @@ export const EditorBubbleMenu: FC<EditorBubbleMenuProps> = (props) => {
   const workspace = useAtomValue(workspaceAtom);
   const isGenerativeAiEnabled = workspace?.settings?.ai?.generative === true;
   const user = useAtomValue(userAtom);
-  const editorToolbarEnabled =
-    user?.settings?.preferences?.editorToolbar ?? false;
+  const floatingToolbarEnabled = isFloatingToolbarEnabled(
+    user?.settings?.preferences,
+  );
   const [, setDraftCommentId] = useAtom(draftCommentIdAtom);
   const showCommentPopupRef = useRef(showCommentPopup);
   const showAiMenuRef = useRef(showAiMenu);
@@ -168,7 +171,7 @@ export const EditorBubbleMenu: FC<EditorBubbleMenuProps> = (props) => {
       return isTextSelected(editor);
     },
     options: {
-      placement: editorToolbarEnabled ? "bottom" : "top",
+      placement: "top",
       offset: 8,
       onHide: () => {
         setIsNodeSelectorOpen(false);
@@ -209,7 +212,7 @@ export const EditorBubbleMenu: FC<EditorBubbleMenuProps> = (props) => {
             <div className={classes.divider} />
           </>
         )}
-        {!editorToolbarEnabled && (
+        {floatingToolbarEnabled && (
           <>
             <NodeSelector
               editor={props.editor}
@@ -222,16 +225,29 @@ export const EditorBubbleMenu: FC<EditorBubbleMenuProps> = (props) => {
               }}
             />
 
-            <TextAlignmentSelector
-              editor={props.editor}
-              isOpen={isTextAlignmentSelectorOpen}
-              setIsOpen={() => {
-                setIsTextAlignmentOpen(!isTextAlignmentSelectorOpen);
-                setIsNodeSelectorOpen(false);
-                setIsColorSelectorOpen(false);
-                setIsHighlightSelectorOpen(false);
-              }}
-            />
+            <div className={classes.divider} />
+
+            <Tooltip
+              label={t("Clear formatting")}
+              withArrow
+              withinPortal={false}
+            >
+              <ActionIcon
+                variant="default"
+                size="lg"
+                radius="0"
+                aria-label={t("Clear formatting")}
+                style={{ border: "none" }}
+                onClick={() => {
+                  if (!isEditorReady(props.editor)) return;
+                  props.editor.chain().focus().unsetAllMarks().run();
+                }}
+              >
+                <IconEraser size={16} stroke={2} />
+              </ActionIcon>
+            </Tooltip>
+
+            <div className={classes.divider} />
 
             <ActionIcon.Group>
               {items.map((item, index) => (
@@ -284,6 +300,21 @@ export const EditorBubbleMenu: FC<EditorBubbleMenuProps> = (props) => {
                 setIsTextAlignmentOpen(false);
               }}
             />
+
+            <div className={classes.divider} />
+
+            <TextAlignmentSelector
+              editor={props.editor}
+              isOpen={isTextAlignmentSelectorOpen}
+              setIsOpen={() => {
+                setIsTextAlignmentOpen(!isTextAlignmentSelectorOpen);
+                setIsNodeSelectorOpen(false);
+                setIsColorSelectorOpen(false);
+                setIsHighlightSelectorOpen(false);
+              }}
+            />
+
+            <div className={classes.divider} />
           </>
         )}
 

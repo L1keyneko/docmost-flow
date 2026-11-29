@@ -4,6 +4,7 @@ import type { Editor } from "@tiptap/react";
 import { pageEditorBindingAtom } from "@/features/editor/atoms/editor-atoms";
 import { useToolbarState } from "./use-toolbar-state";
 import { BlockTypeGroup } from "./groups/block-type-group";
+import { FormattingActionsGroup } from "./groups/formatting-actions-group";
 import { InlineMarksGroup } from "./groups/inline-marks-group";
 import { ColorGroup } from "./groups/color-group";
 import { ListsGroup } from "./groups/lists-group";
@@ -67,6 +68,8 @@ function ToolbarControls({
   return (
     <>
       <BlockTypeGroup editor={editor} />
+      <div className={classes.divider} />
+      <FormattingActionsGroup editor={editor} />
       <div className={classes.divider} />
       <InlineMarksGroup editor={editor} state={state} />
       <div className={classes.divider} />

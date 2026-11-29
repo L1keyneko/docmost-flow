@@ -72,6 +72,10 @@ it("keeps every control visible and accepts commands only for the current editab
     );
   const initial = labels();
   expect(initial).toContain("Bold");
+  const painterIndex = initial.indexOf("Format painter");
+  expect(painterIndex).toBeGreaterThan(initial.indexOf("Normal text"));
+  expect(initial[painterIndex + 1]).toBe("Clear formatting");
+  expect(initial[painterIndex + 2]).toBe("Bold");
   fireEvent.click(within(toolbar).getByRole("button", { name: "Normal text" }));
   expect(screen.getByRole("menu")).toBeTruthy();
 
@@ -94,4 +98,47 @@ it("keeps every control visible and accepts commands only for the current editab
   clickBold();
   expect(second.getHTML()).toBe("<p><strong>Second</strong></p>");
   expect(first.getHTML()).toBe("<p>First</p>");
+});
+
+it("paints the recorded format onto the next selection and disarms", () => {
+  const store = createStore();
+  const editor = makeEditor("abcd");
+  editor.commands.setTextSelection({ from: 1, to: 3 });
+  editor.commands.toggleBold();
+  act(() => {
+    store.set(pageEditorBindingAtom, {
+      pageId: "painter",
+      editor,
+      editable: true,
+    });
+  });
+
+  render(
+    <MantineProvider env="test">
+      <Provider store={store}>
+        <PageFormattingToolbar pageId="painter" />
+      </Provider>
+    </MantineProvider>,
+  );
+
+  const toolbar = screen.getByRole("toolbar");
+  const painter = within(toolbar).getByRole("button", {
+    name: "Format painter",
+  });
+
+  fireEvent.click(painter);
+  expect(painter.getAttribute("aria-pressed")).toBe("true");
+
+  // Pointer up without a new selection must not paint the source text.
+  fireEvent.pointerUp(document);
+  expect(editor.getHTML()).toBe("<p><strong>ab</strong>cd</p>");
+  expect(painter.getAttribute("aria-pressed")).toBe("true");
+
+  act(() => {
+    editor.commands.setTextSelection({ from: 3, to: 5 });
+  });
+  fireEvent.pointerUp(document);
+
+  expect(editor.getHTML()).toBe("<p><strong>abcd</strong></p>");
+  expect(painter.getAttribute("aria-pressed")).toBe("false");
 });

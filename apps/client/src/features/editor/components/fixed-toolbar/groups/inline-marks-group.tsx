@@ -4,7 +4,6 @@ import { ActionIcon, Menu, Tooltip } from "@mantine/core";
 import {
   IconBold,
   IconChevronDown,
-  IconClearFormatting,
   IconCode,
   IconIndentDecrease,
   IconIndentIncrease,
@@ -117,13 +116,6 @@ export const InlineMarksGroup: FC<Props> = ({ editor, state }) => {
             onClick={() => editor && decreaseIndent(editor)}
           >
             {t("Decrease indent")}
-          </Menu.Item>
-          <Menu.Divider />
-          <Menu.Item
-            leftSection={<IconClearFormatting size={16} />}
-            onClick={() => editor?.chain().focus().unsetAllMarks().run()}
-          >
-            {t("Clear formatting")}
           </Menu.Item>
         </Menu.Dropdown>
       </Menu>

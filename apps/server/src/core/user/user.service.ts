@@ -42,28 +42,38 @@ export class UserService {
     }
 
     // preference update
+    const preferenceUpdates: Record<string, string | boolean> = {};
+
     if (typeof updateUserDto.fullPageWidth !== 'undefined') {
-      return this.userRepo.updatePreference(
-        userId,
-        'fullPageWidth',
-        updateUserDto.fullPageWidth,
-      );
+      preferenceUpdates.fullPageWidth = updateUserDto.fullPageWidth;
     }
 
     if (typeof updateUserDto.pageEditMode !== 'undefined') {
-      return this.userRepo.updatePreference(
-        userId,
-        'pageEditMode',
-        updateUserDto.pageEditMode.toLowerCase(),
-      );
+      preferenceUpdates.pageEditMode = updateUserDto.pageEditMode.toLowerCase();
     }
 
     if (typeof updateUserDto.editorToolbar !== 'undefined') {
+      preferenceUpdates.editorToolbar = updateUserDto.editorToolbar;
+    }
+
+    if (typeof updateUserDto.editorFloatingToolbar !== 'undefined') {
+      preferenceUpdates.editorFloatingToolbar =
+        updateUserDto.editorFloatingToolbar;
+    }
+
+    const preferenceKeys = Object.keys(preferenceUpdates);
+
+    if (preferenceKeys.length === 1) {
+      const [preferenceKey] = preferenceKeys;
       return this.userRepo.updatePreference(
         userId,
-        'editorToolbar',
-        updateUserDto.editorToolbar,
+        preferenceKey,
+        preferenceUpdates[preferenceKey],
       );
+    }
+
+    if (preferenceKeys.length > 1) {
+      return this.userRepo.updatePreferences(userId, preferenceUpdates);
     }
 
     const notificationSettings: Record<string, NotificationSettingKey> = {

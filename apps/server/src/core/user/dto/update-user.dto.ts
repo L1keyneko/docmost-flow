@@ -28,6 +28,10 @@ export class UpdateUserDto extends PartialType(
   editorToolbar: boolean;
 
   @IsOptional()
+  @IsBoolean()
+  editorFloatingToolbar: boolean;
+
+  @IsOptional()
   @IsString()
   locale: string;
 

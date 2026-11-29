@@ -246,22 +246,38 @@ export class UserRepo {
     });
   }
 
-  async updatePreference(
+  async updatePreferences(
     userId: string,
-    prefKey: string,
-    prefValue: string | boolean,
+    preferences: Record<string, string | boolean>,
   ) {
+    const preferenceValues = Object.entries(preferences).map(
+      ([prefKey, prefValue]) => sql`${sql.lit(prefKey)}, ${sql.lit(prefValue)}`,
+    );
+
+    const preferencesExpression =
+      preferenceValues.length > 0
+        ? sql`COALESCE(settings->'preferences', '{}'::jsonb)
+                || jsonb_build_object(${sql.join(preferenceValues, sql`, `)})`
+        : sql`COALESCE(settings->'preferences', '{}'::jsonb)`;
+
     return await this.db
       .updateTable('users')
       .set({
         settings: sql`COALESCE(settings, '{}'::jsonb)
-                || jsonb_build_object('preferences', COALESCE(settings->'preferences', '{}'::jsonb) 
-                || jsonb_build_object('${sql.raw(prefKey)}', ${sql.lit(prefValue)}))`,
+                || jsonb_build_object('preferences', ${preferencesExpression})`,
         updatedAt: new Date(),
       })
       .where('id', '=', userId)
       .returning(this.ownFields)
       .executeTakeFirst();
+  }
+
+  async updatePreference(
+    userId: string,
+    prefKey: string,
+    prefValue: string | boolean,
+  ) {
+    return this.updatePreferences(userId, { [prefKey]: prefValue });
   }
 
   async updateNotificationSetting(

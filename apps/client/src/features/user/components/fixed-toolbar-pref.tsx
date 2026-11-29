@@ -2,7 +2,7 @@ import { userAtom } from "@/features/user/atoms/current-user-atom";
 import { updateUser } from "@/features/user/services/user-service";
 import { Badge, Group, Switch, Text } from "@mantine/core";
 import { useAtom } from "jotai";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ResponsiveSettingsRow,
@@ -13,15 +13,25 @@ import {
 export default function FixedToolbarPref() {
   const { t } = useTranslation();
   const [user, setUser] = useAtom(userAtom);
-  const [checked, setChecked] = useState(
-    user.settings?.preferences?.editorToolbar ?? false,
-  );
+  const fixedToolbarEnabled =
+    user?.settings?.preferences?.editorToolbar ?? false;
+  const [checked, setChecked] = useState(fixedToolbarEnabled);
+
+  useEffect(() => {
+    setChecked(fixedToolbarEnabled);
+  }, [fixedToolbarEnabled]);
 
   const handleChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.currentTarget.checked;
     setChecked(value);
     try {
-      const updatedUser = await updateUser({ editorToolbar: value });
+      // Enabling the fixed toolbar also hides the floating one, so both
+      // preferences are saved in a single request.
+      const updatedUser = await updateUser(
+        value
+          ? { editorToolbar: true, editorFloatingToolbar: false }
+          : { editorToolbar: false },
+      );
       setUser(updatedUser);
     } catch {
       setChecked(!value);
@@ -47,7 +57,7 @@ export default function FixedToolbarPref() {
       <ResponsiveSettingsControl>
         <Switch
           labelPosition="left"
-          defaultChecked={checked}
+          checked={checked}
           onChange={handleChange}
           aria-label={t("Toggle fixed editor toolbar")}
         />

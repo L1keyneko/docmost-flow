@@ -42,6 +42,7 @@ function makeService() {
     findByEmail: jest.fn(async () => undefined),
     updateUser: jest.fn(async () => undefined),
     updatePreference: jest.fn(),
+    updatePreferences: jest.fn(),
     updateNotificationSetting: jest.fn(),
   };
   const auditService = { log: jest.fn() };
@@ -129,6 +130,54 @@ describe('UserService update', () => {
       workspace,
     );
 
+    expect(result).toBe(row);
+  });
+
+  it('saves the floating toolbar preference on its own', async () => {
+    const { service, userRepo } = makeService();
+    const row = {
+      ...storedUser,
+      settings: {
+        preferences: { editorToolbar: true, editorFloatingToolbar: true },
+      },
+    };
+    userRepo.updatePreference.mockResolvedValue(row);
+
+    const result = await service.update(
+      { editorFloatingToolbar: true } as UpdateUserDto,
+      'user-1',
+      workspace,
+    );
+
+    expect(userRepo.updatePreference).toHaveBeenCalledWith(
+      'user-1',
+      'editorFloatingToolbar',
+      true,
+    );
+    expect(result).toBe(row);
+  });
+
+  it('saves both toolbar preferences in a single update', async () => {
+    const { service, userRepo } = makeService();
+    const row = {
+      ...storedUser,
+      settings: {
+        preferences: { editorToolbar: true, editorFloatingToolbar: false },
+      },
+    };
+    userRepo.updatePreferences.mockResolvedValue(row);
+
+    const result = await service.update(
+      { editorToolbar: true, editorFloatingToolbar: false } as UpdateUserDto,
+      'user-1',
+      workspace,
+    );
+
+    expect(userRepo.updatePreferences).toHaveBeenCalledWith('user-1', {
+      editorToolbar: true,
+      editorFloatingToolbar: false,
+    });
+    expect(userRepo.updatePreference).not.toHaveBeenCalled();
     expect(result).toBe(row);
   });
 

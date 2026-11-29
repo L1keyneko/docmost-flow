@@ -16,7 +16,7 @@
     var(--mantine-color-white)
   );
   font-size: var(--mantine-font-size-md);
-  line-height: var(--mantine-line-height-xl);
+  line-height: var(--docmost-content-line-height, var(--mantine-line-height-xl));
   font-weight: 400;
   width: 100%;
 
@@ -34,7 +34,7 @@
 
   /* "> * + *" without the universal sibling selector, which restyles the whole page whenever a block is added or removed */
   > :where(:not(:first-child)) {
-    margin-top: 0.75em;
+    margin-top: calc(var(--docmost-content-paragraph-spacing, 0.5em) * 1.5);
   }
 
   &:focus {
@@ -47,15 +47,20 @@
   }
 
   p {
-    margin-top: 0.5em;
-    margin-bottom: 0.5em;
+    margin-top: var(--docmost-content-paragraph-spacing, 0.5em);
+    margin-bottom: var(--docmost-content-paragraph-spacing, 0.5em);
   }
 
   ul,
   ol {
     padding: 0 1rem;
-    margin-top: 0.25rem;
-    margin-bottom: 0.25rem;
+    margin-top: var(--docmost-content-paragraph-spacing, 0.5em);
+    margin-bottom: var(--docmost-content-paragraph-spacing, 0.5em);
+  }
+
+  /* List items follow the same paragraph rhythm as regular content blocks */
+  li + li {
+    margin-top: var(--docmost-content-paragraph-spacing, 0.5em);
   }
 
   ul p,
@@ -127,6 +132,13 @@
     border-left: 3px solid
       light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4));
     margin: 0;
+  }
+
+  /* Quotes created through the editor are muted. The color lives on the
+   * blockquote node, so text outside of it keeps the regular color and
+   * inline colors inside of it still win. */
+  blockquote[data-muted="true"] {
+    color: var(--mantine-color-dimmed);
   }
 
   hr {

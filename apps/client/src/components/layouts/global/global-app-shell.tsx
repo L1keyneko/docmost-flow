@@ -25,6 +25,7 @@ import { useToggleSidebar } from "@/components/layouts/global/hooks/hooks/use-to
 import GlobalSidebar from "@/components/layouts/global/global-sidebar.tsx";
 import { ASIDE_PANEL_ID } from "@/hooks/use-toggle-aside.tsx";
 import { MAIN_CONTENT_ID, SkipToMain } from "@/components/ui/skip-to-main.tsx";
+import { useContentTypography } from "@/features/workspace/hooks/use-content-typography.ts";
 
 export default function GlobalAppShell({
   children,
@@ -35,6 +36,7 @@ export default function GlobalAppShell({
 }) {
   const { t } = useTranslation();
   useTrialEndAction(!sessionPending);
+  useContentTypography();
   const [mobileOpened] = useAtom(mobileSidebarAtom);
   const toggleMobile = useToggleSidebar(mobileSidebarAtom);
   const [desktopOpened] = useAtom(desktopSidebarAtom);

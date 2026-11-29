@@ -365,4 +365,23 @@ export class WorkspaceRepo {
       .executeTakeFirst();
   }
 
+  async updateTypographySettings(
+    workspaceId: string,
+    prefKey: string,
+    prefValue: number,
+    trx?: KyselyTransaction,
+  ) {
+    const db = dbOrTx(this.db, trx);
+    return db
+      .updateTable('workspaces')
+      .set({
+        settings: sql`COALESCE(settings, '{}'::jsonb)
+                || jsonb_build_object('typography', COALESCE(settings->'typography', '{}'::jsonb)
+                || jsonb_build_object('${sql.raw(prefKey)}', ${sql.lit(prefValue)}))`,
+        updatedAt: new Date(),
+      })
+      .where('id', '=', workspaceId)
+      .returning(this.baseFields)
+      .executeTakeFirst();
+  }
 }

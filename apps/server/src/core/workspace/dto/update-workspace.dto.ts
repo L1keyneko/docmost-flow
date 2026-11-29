@@ -5,8 +5,10 @@ import {
   IsBoolean,
   IsIn,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
+  Max,
   Min,
 } from 'class-validator';
 import { SUPPORTED_LOCALES } from '../workspace.constants';
@@ -82,6 +84,19 @@ export class UpdateWorkspaceDto extends PartialType(CreateWorkspaceDto) {
   @IsString()
   @IsIn(['read', 'edit'])
   defaultPageEditMode: string;
+
+  // Editor typography: applies to every page in the workspace.
+  @IsOptional()
+  @IsNumber()
+  @Min(1.2)
+  @Max(2.6)
+  contentLineHeight: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(2)
+  contentParagraphSpacing: number;
 
   @IsOptional()
   @IsString()

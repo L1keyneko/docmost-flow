@@ -726,6 +726,36 @@ export class WorkspaceService {
         );
       }
 
+      if (typeof updateWorkspaceDto.contentLineHeight !== 'undefined') {
+        const prev = settingsBefore?.typography?.lineHeight ?? null;
+        const next = updateWorkspaceDto.contentLineHeight;
+        if (prev !== next) {
+          before.contentLineHeight = prev;
+          after.contentLineHeight = next;
+        }
+        await this.workspaceRepo.updateTypographySettings(
+          workspaceId,
+          'lineHeight',
+          next,
+          trx,
+        );
+      }
+
+      if (typeof updateWorkspaceDto.contentParagraphSpacing !== 'undefined') {
+        const prev = settingsBefore?.typography?.paragraphSpacing ?? null;
+        const next = updateWorkspaceDto.contentParagraphSpacing;
+        if (prev !== next) {
+          before.contentParagraphSpacing = prev;
+          after.contentParagraphSpacing = next;
+        }
+        await this.workspaceRepo.updateTypographySettings(
+          workspaceId,
+          'paragraphSpacing',
+          next,
+          trx,
+        );
+      }
+
       if (typeof updateWorkspaceDto.defaultLocale !== 'undefined') {
         const prev = getWorkspaceDefaultLocale(workspaceBefore) ?? DEFAULT_LOCALE;
         if (prev !== updateWorkspaceDto.defaultLocale) {
@@ -751,6 +781,8 @@ export class WorkspaceService {
       delete updateWorkspaceDto.aiChat;
       delete updateWorkspaceDto.allowPersonalSpaces;
       delete updateWorkspaceDto.defaultPageEditMode;
+      delete updateWorkspaceDto.contentLineHeight;
+      delete updateWorkspaceDto.contentParagraphSpacing;
       delete updateWorkspaceDto.defaultLocale;
       delete updateWorkspaceDto.aiChatReadOnly;
       delete updateWorkspaceDto.aiChatWorkspaceKnowledgeOnly;

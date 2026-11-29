@@ -50,6 +50,17 @@ export interface IWorkspaceSettings {
   publicSpaces?: IWorkspacePublicSpacesSettings;
   defaultPageEditMode?: string;
   defaultLocale?: string;
+  typography?: IWorkspaceTypographySettings;
+}
+
+export interface IWorkspaceTypographySettings {
+  lineHeight?: number;
+  paragraphSpacing?: number;
+}
+
+export interface IWorkspaceUpdatePayload {
+  contentLineHeight?: number;
+  contentParagraphSpacing?: number;
 }
 
 export interface IWorkspaceApiSettings {

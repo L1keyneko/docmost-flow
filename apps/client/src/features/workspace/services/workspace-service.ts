@@ -8,6 +8,7 @@ import {
   IPublicWorkspace,
   IInvitationLink,
   IVersion,
+  IWorkspaceUpdatePayload,
 } from "../types/workspace.types";
 import { IPagination, QueryParams } from "@/lib/types.ts";
 import { ISetupWorkspace } from "@/features/auth/types/auth.types.ts";
@@ -54,7 +55,9 @@ export async function activateWorkspaceMember(data: {
   await api.post("/workspace/members/activate", data);
 }
 
-export async function updateWorkspace(data: Partial<IWorkspace>) {
+export async function updateWorkspace(
+  data: Partial<IWorkspace> & IWorkspaceUpdatePayload,
+) {
   const req = await api.post<IWorkspace>("/workspace/update", data);
   return req.data;
 }

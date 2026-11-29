@@ -5,6 +5,7 @@ import PageWidthPref from "@/features/user/components/page-width-pref.tsx";
 import PageEditPref from "@/features/user/components/page-state-pref";
 import FixedToolbarPref from "@/features/user/components/fixed-toolbar-pref";
 import FloatingToolbarPref from "@/features/user/components/floating-toolbar-pref";
+import HidePaidFeaturesPref from "@/features/user/components/hide-paid-features-pref";
 import NotificationPref from "@/features/user/components/notification-pref";
 import { Divider } from "@mantine/core";
 import { useTranslation } from "react-i18next";
@@ -37,6 +38,10 @@ export default function AccountPreferences() {
       <FixedToolbarPref />
 
       <FloatingToolbarPref />
+
+      <Divider my={"md"} />
+
+      <HidePaidFeaturesPref />
 
       <Divider my={"md"} />
 

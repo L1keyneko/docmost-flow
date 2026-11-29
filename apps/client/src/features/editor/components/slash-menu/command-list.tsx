@@ -20,6 +20,7 @@ import { useHasFeature } from "@/ee/hooks/use-feature";
 import { Feature } from "@/ee/features";
 import { useUpgradeLabel } from "@/ee/hooks/use-upgrade-label";
 import { UpgradeBadge } from "@/ee/components/upgrade-badge";
+import { useHidePaidFeatures } from "@/features/user/hooks/use-hide-paid-features";
 
 const CommandList = ({
   items,
@@ -39,6 +40,7 @@ const CommandList = ({
   const [selectionAnnouncement, setSelectionAnnouncement] = useState("");
 
   const hasBases = useHasFeature(Feature.BASES);
+  const hidePaidFeatures = useHidePaidFeatures();
   const upgradeLabel = useUpgradeLabel();
   // Without the bases entitlement the item stays visible but inert; an
   // expired license the client can't detect falls through to a handled
@@ -46,9 +48,24 @@ const CommandList = ({
   const isItemDisabled = (item: SlashMenuItemType) =>
     !hasBases && item.requiresBases === true;
 
+  const visibleItems = useMemo(() => {
+    if (!hidePaidFeatures) {
+      return items;
+    }
+
+    const filtered: SlashMenuGroupedItemsType = {};
+    for (const [category, categoryItems] of Object.entries(items)) {
+      const kept = categoryItems.filter((item) => item.paidOnly !== true);
+      if (kept.length > 0) {
+        filtered[category] = kept;
+      }
+    }
+    return filtered;
+  }, [items, hidePaidFeatures]);
+
   const flatItems = useMemo(() => {
-    return Object.values(items).flat();
-  }, [items]);
+    return Object.values(visibleItems).flat();
+  }, [visibleItems]);
 
   const selectItem = useCallback(
     (index: number) => {
@@ -146,7 +163,7 @@ const CommandList = ({
       >
         {(() => {
           let flatIndex = -1;
-          return Object.entries(items).map(([category, categoryItems]) => (
+          return Object.entries(visibleItems).map(([category, categoryItems]) => (
           <div key={category} role="group" aria-label={category}>
             <Text c="dimmed" mb={4} fw={500} tt="capitalize">
               {category}

@@ -61,6 +61,10 @@ export class UserService {
         updateUserDto.editorFloatingToolbar;
     }
 
+    if (typeof updateUserDto.hidePaidFeatures !== 'undefined') {
+      preferenceUpdates.hidePaidFeatures = updateUserDto.hidePaidFeatures;
+    }
+
     const preferenceKeys = Object.keys(preferenceUpdates);
 
     if (preferenceKeys.length === 1) {

@@ -2345,5 +2345,8 @@
   "This email is linked to a different account at your identity provider. Contact your workspace admin.": "This email is linked to a different account at your identity provider. Contact your workspace admin.",
   "Your identity provider didn't share an email address. Contact your workspace admin.": "Your identity provider didn't share an email address. Contact your workspace admin.",
   "Single sign-on isn't available on this workspace's plan. Contact your workspace admin.": "Single sign-on isn't available on this workspace's plan. Contact your workspace admin.",
-  "Something went wrong while signing you in. Try again, or contact your workspace admin if it keeps happening.": "Something went wrong while signing you in. Try again, or contact your workspace admin if it keeps happening."
+  "Something went wrong while signing you in. Try again, or contact your workspace admin if it keeps happening.": "Something went wrong while signing you in. Try again, or contact your workspace admin if it keeps happening.",
+  "Hide paid license features": "Hide paid license features",
+  "Hides the entry points that require a paid license, such as templates, API keys, audit logs and page verification.": "Hides the entry points that require a paid license, such as templates, API keys, audit logs and page verification.",
+  "Toggle hide paid license features": "Toggle hide paid license features"
 }

@@ -29,6 +29,7 @@ import { useTranslation } from "react-i18next";
 import { IContributor } from "@/features/page/types/page.types.ts";
 import { PageEditMode } from "@/features/user/types/user.types.ts";
 import { useAsideTriggerProps } from "@/hooks/use-toggle-aside.tsx";
+import { useHidePaidFeatures } from "@/features/user/hooks/use-hide-paid-features";
 import { DeletedPageBanner } from "@/features/page/trash/components/deleted-page-banner.tsx";
 import SpaceArchivedNotice from "@/features/space/components/space-archived-notice.tsx";
 import { useGetSpaceBySlugQuery } from "@/features/space/queries/space-query.ts";
@@ -182,6 +183,7 @@ type PageBylineProps = {
 function PageByline({ creator, contributors, readOnly }: PageBylineProps) {
   const { t } = useTranslation();
   const detailsTriggerProps = useAsideTriggerProps("details");
+  const hidePaidFeatures = useHidePaidFeatures();
 
   const otherContributors = (contributors ?? []).filter(
     (c) => c.id !== creator?.id,
@@ -278,7 +280,7 @@ function PageByline({ creator, contributors, readOnly }: PageBylineProps) {
         </ActionIcon>
       </Tooltip>
 
-      <PageVerificationBadge readOnly={readOnly} />
+      {!hidePaidFeatures && <PageVerificationBadge readOnly={readOnly} />}
     </Group>
   );
 }

@@ -32,6 +32,10 @@ export class UpdateUserDto extends PartialType(
   editorFloatingToolbar: boolean;
 
   @IsOptional()
+  @IsBoolean()
+  hidePaidFeatures: boolean;
+
+  @IsOptional()
   @IsString()
   locale: string;
 

@@ -22,6 +22,8 @@ export type SlashMenuItemType = {
   command: (props: CommandProps) => void;
   disable?: (editor: ReturnType<typeof useEditor>) => boolean;
   requiresBases?: true;
+  /** Entry point that only works with a paid license (bases). */
+  paidOnly?: true;
 };
 
 export type SlashMenuGroupedItemsType = {

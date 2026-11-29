@@ -405,6 +405,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       searchTerms: ["base", "database", "table", "grid", "spreadsheet"],
       icon: IconTable,
       requiresBases: true,
+      paidOnly: true,
       command: ({ editor, range }: CommandProps) => {
         insertBaseEmbedBlock(editor, { range });
       },
@@ -415,6 +416,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       searchTerms: ["kanban", "board", "cards", "status", "task", "database"],
       icon: IconLayoutKanban,
       requiresBases: true,
+      paidOnly: true,
       command: ({ editor, range }: CommandProps) => {
         insertBaseEmbedBlock(editor, { range, template: "kanban" });
       },
@@ -425,6 +427,7 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       searchTerms: ["calendar", "schedule", "events", "planner", "database"],
       icon: IconCalendarMonth,
       requiresBases: true,
+      paidOnly: true,
       command: ({ editor, range }: CommandProps) => {
         insertBaseEmbedBlock(editor, { range, template: "calendar" });
       },

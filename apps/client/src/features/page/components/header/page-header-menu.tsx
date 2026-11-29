@@ -54,6 +54,7 @@ import {
   PageVerificationMenuItem,
   PageVerificationModal,
 } from "@/ee/page-verification";
+import { useHidePaidFeatures } from "@/features/user/hooks/use-hide-paid-features";
 import {
   useFavoriteIds,
   useAddFavoriteMutation,
@@ -167,6 +168,7 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
   );
   // also set by bases and synced blocks embedded from other spaces
   const printBlockReason = usePrintBlockReason();
+  const hidePaidFeatures = useHidePaidFeatures();
   const { openDeleteModal } = useDeletePageModal();
   const { handleDelete } = useTreeMutation(page?.spaceId ?? "");
   const [exportOpened, { open: openExportModal, close: closeExportModal }] =
@@ -176,16 +178,16 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
     { open: openMovePageModal, close: closeMoveSpaceModal },
   ] = useDisclosure(false);
   const [
-    verificationOpened,
-    { open: openVerificationModal, close: closeVerificationModal },
-  ] = useDisclosure(false);
-  const [
     attachmentsOpened,
     { open: openAttachmentsModal, close: closeAttachmentsModal },
   ] = useDisclosure(false);
   const [
     presentationOpened,
     { open: openPresentationModal, close: closePresentationModal },
+  ] = useDisclosure(false);
+  const [
+    verificationOpened,
+    { open: openVerificationModal, close: closeVerificationModal },
   ] = useDisclosure(false);
   const [pageEditor] = useAtom(pageEditorAtom);
   const pageUpdatedAt = useTimeAgo(page?.updatedAt);
@@ -362,13 +364,12 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
             </Menu.Item>
           )}
 
-          {!readOnly && !page?.isBase && (
+          {!hidePaidFeatures && !readOnly && !page?.isBase && (
             <PageVerificationMenuItem
               pageId={page?.id}
               onClick={openVerificationModal}
             />
           )}
-
           <Menu.Divider />
 
           {!readOnly && (
@@ -481,12 +482,6 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
         open={movePageModalOpened}
       />
 
-      <PageVerificationModal
-        pageId={page.id}
-        opened={verificationOpened}
-        onClose={closeVerificationModal}
-      />
-
       <PageAttachmentsModal
         pageId={page.id}
         readOnly={readOnly}
@@ -501,6 +496,14 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
         opened={presentationOpened}
         onClose={closePresentationModal}
       />
+
+      {!hidePaidFeatures && (
+        <PageVerificationModal
+          pageId={page.id}
+          opened={verificationOpened}
+          onClose={closeVerificationModal}
+        />
+      )}
     </>
   );
 }

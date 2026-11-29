@@ -47,6 +47,7 @@ import { mobileSidebarAtom } from "@/components/layouts/global/hooks/atoms/sideb
 import { useToggleSidebar } from "@/components/layouts/global/hooks/hooks/use-toggle-sidebar.ts";
 import { useSettingsNavigation } from "@/hooks/use-settings-navigation";
 import { useInstalledIntegrations } from "@/features/integration/queries/integration-query";
+import { useHidePaidFeatures } from "@/features/user/hooks/use-hide-paid-features";
 
 type DataItem = {
   label: string;
@@ -167,6 +168,18 @@ const groupedData: DataGroup[] = [
   },
 ];
 
+// Entry points that only lead anywhere with a paid license on the server. On a
+// free build they end in a 404, so the user can choose to hide them entirely.
+const PAID_ONLY_PATHS = new Set([
+  "/settings/account/api-keys",
+  "/settings/security",
+  "/settings/announcements",
+  "/settings/verifications",
+  "/settings/api-keys",
+  "/settings/ai",
+  "/settings/audit",
+]);
+
 export default function SettingsSidebar() {
   const { t } = useTranslation();
   const location = useLocation();
@@ -176,6 +189,7 @@ export default function SettingsSidebar() {
   const [entitlements] = useAtom(entitlementAtom);
   const [workspace] = useAtom(workspaceAtom);
   const upgradeLabel = useUpgradeLabel();
+  const hidePaidFeatures = useHidePaidFeatures();
   const [mobileSidebarOpened] = useAtom(mobileSidebarAtom);
   const toggleMobileSidebar = useToggleSidebar(mobileSidebarAtom);
 
@@ -194,6 +208,16 @@ export default function SettingsSidebar() {
     if (item.role === "admin" && !isAdmin) return false;
     if (item.role === "owner" && !isOwner) return false;
     if (item.requiresInstalledIntegration && !installedIntegrations?.length) {
+      return false;
+    }
+    if (hidePaidFeatures && PAID_ONLY_PATHS.has(item.path)) {
+      // a lapsed license must still reach the export switch to turn it off
+      if (
+        item.path === "/settings/security" &&
+        workspace?.settings?.export?.disabled
+      ) {
+        return true;
+      }
       return false;
     }
     return true;

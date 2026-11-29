@@ -32,6 +32,7 @@ import { AvatarIconType } from "@/features/attachments/types/attachment.types";
 import { useHasFeature } from "@/ee/hooks/use-feature";
 import { Feature } from "@/ee/features";
 import { useUpgradeLabel } from "@/ee/hooks/use-upgrade-label";
+import { useHidePaidFeatures } from "@/features/user/hooks/use-hide-paid-features";
 
 export default function GlobalSidebar() {
   const { t } = useTranslation();
@@ -40,6 +41,7 @@ export default function GlobalSidebar() {
   const [mobileSidebarOpened] = useAtom(mobileSidebarAtom);
   const toggleMobileSidebar = useToggleSidebar(mobileSidebarAtom);
   const hasTemplates = useHasFeature(Feature.TEMPLATES);
+  const hidePaidFeatures = useHidePaidFeatures();
   const upgradeLabel = useUpgradeLabel();
   const mainNavItems = [
     { label: "Home", icon: IconHome, path: "/home" },
@@ -55,13 +57,17 @@ export default function GlobalSidebar() {
       path: "/spaces",
       prefetch: () => prefetchSpacesPage(),
     },
-    {
-      label: "Templates",
-      icon: IconTemplate,
-      path: "/templates",
-      disabled: !hasTemplates,
-      prefetch: () => prefetchTemplates(),
-    },
+    ...(hidePaidFeatures
+      ? []
+      : [
+          {
+            label: "Templates",
+            icon: IconTemplate,
+            path: "/templates",
+            disabled: !hasTemplates,
+            prefetch: () => prefetchTemplates(),
+          },
+        ]),
   ];
   const { data: favoriteSpacesData, isPending: isFavoritesPending } = useFavoritesQuery("space");
   const favoriteSpaces = favoriteSpacesData?.pages.flatMap((p) => p.items) ?? [];

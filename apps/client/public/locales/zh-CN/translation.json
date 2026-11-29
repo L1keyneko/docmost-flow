@@ -2345,5 +2345,8 @@
   "This email is linked to a different account at your identity provider. Contact your workspace admin.": "此电子邮箱在你的身份提供商处关联到另一个账号。请联系你的工作区管理员。",
   "Your identity provider didn't share an email address. Contact your workspace admin.": "你的身份提供商未共享电子邮箱地址。请联系你的工作区管理员。",
   "Single sign-on isn't available on this workspace's plan. Contact your workspace admin.": "此工作区当前套餐不提供单点登录。请联系你的工作区管理员。",
-  "Something went wrong while signing you in. Try again, or contact your workspace admin if it keeps happening.": "登录时出了点问题。请重试；如果问题持续出现，请联系你的工作区管理员。"
+  "Something went wrong while signing you in. Try again, or contact your workspace admin if it keeps happening.": "登录时出了点问题。请重试；如果问题持续出现，请联系你的工作区管理员。",
+  "Hide paid license features": "隐藏付费许可证功能",
+  "Hides the entry points that require a paid license, such as templates, API keys, audit logs and page verification.": "隐藏需要付费许可证的功能入口，例如模板、API 密钥、审计日志与页面验证等。",
+  "Toggle hide paid license features": "切换隐藏付费许可证功能"
 }

@@ -8,9 +8,11 @@ import { useTranslation } from "react-i18next";
 import { AccountMfaSection } from "@/features/user/components/account-mfa-section";
 import SessionList from "@/features/session/components/session-list";
 import { DocumentTitle } from "@/components/ui/document-title.tsx";
+import { useHidePaidFeatures } from "@/features/user/hooks/use-hide-paid-features";
 
 export default function AccountSettings() {
   const { t } = useTranslation();
+  const hidePaidFeatures = useHidePaidFeatures();
 
   return (
     <>
@@ -29,9 +31,13 @@ export default function AccountSettings() {
 
       <ChangePassword />
 
-      <Divider my="lg" />
+      {!hidePaidFeatures && (
+        <>
+          <Divider my="lg" />
 
-      <AccountMfaSection />
+          <AccountMfaSection />
+        </>
+      )}
 
       <Divider my="lg" />
 

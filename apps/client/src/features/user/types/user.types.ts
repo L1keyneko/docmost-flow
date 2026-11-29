@@ -22,6 +22,7 @@ export interface IUser {
   pageEditMode: string; // used for update
   editorToolbar: boolean; // used for update
   editorFloatingToolbar: boolean; // used for update
+  hidePaidFeatures?: boolean; // used for update
   notificationPageUpdates: boolean; // used for update
   notificationPageUserMention: boolean; // used for update
   notificationCommentUserMention: boolean; // used for update
@@ -41,6 +42,7 @@ export interface IUserSettings {
     pageEditMode: string;
     editorToolbar: boolean;
     editorFloatingToolbar?: boolean;
+    hidePaidFeatures?: boolean;
   };
   notifications?: {
     "page.updated"?: boolean;

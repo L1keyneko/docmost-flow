@@ -25,6 +25,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useAtom } from "jotai";
 import { workspaceAtom } from "@/features/user/atoms/current-user-atom.ts";
+import { useHidePaidFeatures } from "@/features/user/hooks/use-hide-paid-features";
 
 interface SpaceSettingsModalProps {
   spaceId: string;
@@ -51,6 +52,7 @@ export default function SpaceSettingsModal({
     SpaceCaslAction.Manage,
     SpaceCaslSubject.Settings,
   );
+  const hidePaidFeatures = useHidePaidFeatures();
 
   return (
     <>
@@ -100,7 +102,7 @@ export default function SpaceSettingsModal({
                       {t("Publish")}
                     </Tabs.Tab>
                   )}
-                  {canManageSettings && (
+                  {canManageSettings && !hidePaidFeatures && (
                     <Tabs.Tab fw={500} value="security">
                       {t("Security")}
                     </Tabs.Tab>
@@ -138,19 +140,21 @@ export default function SpaceSettingsModal({
                   />
                 </Tabs.Panel>
 
-                <Tabs.Panel value="security">
-                  <ScrollArea h={580} scrollbarSize={5} pr={8}>
-                    <div style={{ paddingBottom: "100px" }}>
-                      <SpaceSecuritySettings
-                        space={space}
-                        readOnly={spaceAbility.cannot(
-                          SpaceCaslAction.Manage,
-                          SpaceCaslSubject.Settings,
-                        )}
-                      />
-                    </div>
-                  </ScrollArea>
-                </Tabs.Panel>
+                {!hidePaidFeatures && (
+                  <Tabs.Panel value="security">
+                    <ScrollArea h={580} scrollbarSize={5} pr={8}>
+                      <div style={{ paddingBottom: "100px" }}>
+                        <SpaceSecuritySettings
+                          space={space}
+                          readOnly={spaceAbility.cannot(
+                            SpaceCaslAction.Manage,
+                            SpaceCaslSubject.Settings,
+                          )}
+                        />
+                      </div>
+                    </ScrollArea>
+                  </Tabs.Panel>
+                )}
 
                 <Tabs.Panel value="publish">
                   <ScrollArea h={580} scrollbarSize={5} pr={8}>

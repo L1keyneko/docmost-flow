@@ -13,10 +13,12 @@ import PersonalSpacesSetting from "@/ee/personal-space/components/personal-space
 import AllowPublicSpaces from "@/features/workspace/components/settings/components/allow-public-spaces.tsx";
 import { DocumentTitle } from "@/components/ui/document-title.tsx";
 import useUserRole from "@/hooks/use-user-role.tsx";
+import { useHidePaidFeatures } from "@/features/user/hooks/use-hide-paid-features";
 
 export default function WorkspaceSettings() {
   const { t } = useTranslation();
   const { isAdmin } = useUserRole();
+  const hidePaidFeatures = useHidePaidFeatures();
 
   return (
     <>
@@ -27,11 +29,15 @@ export default function WorkspaceSettings() {
 
       {isAdmin && (
         <>
-          <Divider my="md" />
-          <AllowMemberTemplates />
+          {!hidePaidFeatures && (
+            <>
+              <Divider my="md" />
+              <AllowMemberTemplates />
 
-          <Divider my="md" />
-          <PersonalSpacesSetting />
+              <Divider my="md" />
+              <PersonalSpacesSetting />
+            </>
+          )}
 
           {isBetaPublicSpaces() && (
             <>

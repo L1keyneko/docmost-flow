@@ -42,6 +42,7 @@ import { Feature } from "@/ee/features";
 import { useUpgradeLabel } from "@/ee/hooks/use-upgrade-label";
 import { UpgradeBadge } from "@/ee/components/upgrade-badge";
 import { isBetaBaseForms } from "@/lib/config.ts";
+import { useHidePaidFeatures } from "@/features/user/hooks/use-hide-paid-features";
 
 interface Props {
   editor: Editor | null;
@@ -51,6 +52,7 @@ interface Props {
 export const MoreInsertsGroup: FC<Props> = ({ editor, templateMode }) => {
   const { t } = useTranslation();
   const hasBases = useHasFeature(Feature.BASES);
+  const hidePaidFeatures = useHidePaidFeatures();
   const upgradeLabel = useUpgradeLabel();
 
   const setEmbed = (provider: string) =>
@@ -127,7 +129,7 @@ export const MoreInsertsGroup: FC<Props> = ({ editor, templateMode }) => {
             {t("Synced block")}
           </Menu.Item>
         )}
-        {!templateMode && (
+        {!templateMode && !hidePaidFeatures && (
           <Tooltip label={upgradeLabel} disabled={hasBases} position="right">
             <Menu.Item
               leftSection={<IconTable size={16} />}
@@ -143,7 +145,7 @@ export const MoreInsertsGroup: FC<Props> = ({ editor, templateMode }) => {
             </Menu.Item>
           </Tooltip>
         )}
-        {!templateMode && (
+        {!templateMode && !hidePaidFeatures && (
           <Tooltip label={upgradeLabel} disabled={hasBases} position="right">
             <Menu.Item
               leftSection={<IconLayoutKanban size={16} />}
@@ -159,7 +161,7 @@ export const MoreInsertsGroup: FC<Props> = ({ editor, templateMode }) => {
             </Menu.Item>
           </Tooltip>
         )}
-        {!templateMode && (
+        {!templateMode && !hidePaidFeatures && (
           <Tooltip label={upgradeLabel} disabled={hasBases} position="right">
             <Menu.Item
               leftSection={<IconCalendarMonth size={16} />}

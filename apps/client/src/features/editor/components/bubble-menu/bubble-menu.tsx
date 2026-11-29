@@ -174,6 +174,7 @@ export const EditorBubbleMenu: FC<EditorBubbleMenuProps> = (props) => {
         setIsNodeSelectorOpen(false);
         setIsTextAlignmentOpen(false);
         setIsColorSelectorOpen(false);
+        setIsHighlightSelectorOpen(false);
       },
     },
   };
@@ -181,6 +182,7 @@ export const EditorBubbleMenu: FC<EditorBubbleMenuProps> = (props) => {
   const [isNodeSelectorOpen, setIsNodeSelectorOpen] = useState(false);
   const [isTextAlignmentSelectorOpen, setIsTextAlignmentOpen] = useState(false);
   const [isColorSelectorOpen, setIsColorSelectorOpen] = useState(false);
+  const [isHighlightSelectorOpen, setIsHighlightSelectorOpen] = useState(false);
 
   // Hide the bubble menu immediately when AI menu is shown
   if (showAiMenu || showLinkMenu) return;
@@ -216,6 +218,7 @@ export const EditorBubbleMenu: FC<EditorBubbleMenuProps> = (props) => {
                 setIsNodeSelectorOpen(!isNodeSelectorOpen);
                 setIsTextAlignmentOpen(false);
                 setIsColorSelectorOpen(false);
+                setIsHighlightSelectorOpen(false);
               }}
             />
 
@@ -226,6 +229,7 @@ export const EditorBubbleMenu: FC<EditorBubbleMenuProps> = (props) => {
                 setIsTextAlignmentOpen(!isTextAlignmentSelectorOpen);
                 setIsNodeSelectorOpen(false);
                 setIsColorSelectorOpen(false);
+                setIsHighlightSelectorOpen(false);
               }}
             />
 
@@ -257,9 +261,25 @@ export const EditorBubbleMenu: FC<EditorBubbleMenuProps> = (props) => {
 
             <ColorSelector
               editor={props.editor}
+              target="text"
               isOpen={isColorSelectorOpen}
-              setIsOpen={() => {
-                setIsColorSelectorOpen(!isColorSelectorOpen);
+              onOpenChange={(open) => {
+                setIsColorSelectorOpen(open);
+                if (!open) return;
+                setIsHighlightSelectorOpen(false);
+                setIsNodeSelectorOpen(false);
+                setIsTextAlignmentOpen(false);
+              }}
+            />
+
+            <ColorSelector
+              editor={props.editor}
+              target="highlight"
+              isOpen={isHighlightSelectorOpen}
+              onOpenChange={(open) => {
+                setIsHighlightSelectorOpen(open);
+                if (!open) return;
+                setIsColorSelectorOpen(false);
                 setIsNodeSelectorOpen(false);
                 setIsTextAlignmentOpen(false);
               }}

@@ -142,6 +142,7 @@ import { countWords } from "alfaaz";
 import AutoJoiner from "@/features/editor/extensions/autojoiner.ts";
 import GlobalDragHandle from "@/features/editor/extensions/drag-handle.ts";
 import { CleanStyles } from "@/features/editor/extensions/clean-styles.ts";
+import { MutedBlockquote } from "@/features/editor/extensions/muted-blockquote.ts";
 
 const lowlight = createLowlight(common);
 lowlight.register("mermaid", plaintext);
@@ -158,6 +159,9 @@ lowlight.register("scala", scala);
 // @ts-ignore
 export const mainExtensions = [
   StarterKit.configure({
+    // Blockquote is replaced below by a variant whose freshly created quotes
+    // start with the palette's gray text color.
+    blockquote: false,
     document: false,
     heading: false,
     undoRedo: false,
@@ -172,6 +176,7 @@ export const mainExtensions = [
     code: false,
   }),
   TiptapDocument,
+  MutedBlockquote,
   // Override TipTap's Code extension to fix the inline code input rule.
   // The upstream regex /(^|[^`])`([^`]+)`(?!`)$/ captures the character
   // before the opening backtick as part of the match, causing markInputRule

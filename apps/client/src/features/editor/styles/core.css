@@ -134,13 +134,6 @@
     margin: 0;
   }
 
-  /* Quotes created through the editor are muted. The color lives on the
-   * blockquote node, so text outside of it keeps the regular color and
-   * inline colors inside of it still win. */
-  blockquote[data-muted="true"] {
-    color: var(--mantine-color-dimmed);
-  }
-
   hr {
     border: none;
     @mixin light {

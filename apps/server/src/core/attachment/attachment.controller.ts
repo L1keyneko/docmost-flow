@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
   HttpCode,
@@ -13,6 +14,7 @@ import {
   Param,
   PayloadTooLargeException,
   Post,
+  Put,
   Query,
   Req,
   Res,
@@ -38,6 +40,7 @@ import {
 import { StorageService } from '../../integrations/storage/storage.service';
 import {
   getAttachmentFolderPath,
+  isValidPageIconFileName,
   validAttachmentTypes,
 } from './attachment.utils';
 import { getMimeType } from '../../common/helpers';
@@ -45,6 +48,8 @@ import {
   AttachmentType,
   inlineFileExtensions,
   MAX_AVATAR_SIZE,
+  MAX_PAGE_ICON_SIZE,
+  PAGE_ICON_MIME_TYPE,
 } from './attachment.constants';
 import {
   SpaceCaslAction,
@@ -60,6 +65,7 @@ import { PageRepo } from '@docmost/db/repos/page/page.repo';
 import { TemplateRepo } from '@docmost/db/repos/template/template.repo';
 import { SpaceMemberRepo } from '@docmost/db/repos/space/space-member.repo';
 import { AttachmentRepo } from '@docmost/db/repos/attachment/attachment.repo';
+import { WorkspaceRepo } from '@docmost/db/repos/workspace/workspace.repo';
 import { validate as isValidUUID } from 'uuid';
 import { EnvironmentService } from '../../integrations/environment/environment.service';
 import { TokenService } from '../auth/services/token.service';
@@ -100,6 +106,7 @@ export class AttachmentController {
     private readonly templateRepo: TemplateRepo,
     private readonly spaceMemberRepo: SpaceMemberRepo,
     private readonly moduleRef: ModuleRef,
+    private readonly workspaceRepo: WorkspaceRepo,
   ) {}
 
   @UseGuards(JwtAuthGuard)
@@ -363,7 +370,8 @@ export class AttachmentController {
     if (
       !validAttachmentTypes.includes(attachmentType) ||
       attachmentType === AttachmentType.File ||
-      attachmentType === AttachmentType.PageCover
+      attachmentType === AttachmentType.PageCover ||
+      attachmentType === AttachmentType.PageIcon
     ) {
       throw new BadRequestException('Invalid image attachment type');
     }
@@ -424,7 +432,8 @@ export class AttachmentController {
     if (
       !validAttachmentTypes.includes(attachmentType) ||
       attachmentType === AttachmentType.File ||
-      attachmentType === AttachmentType.PageCover
+      attachmentType === AttachmentType.PageCover ||
+      attachmentType === AttachmentType.PageIcon
     ) {
       throw new BadRequestException('Invalid image attachment type');
     }
@@ -457,6 +466,283 @@ export class AttachmentController {
       // this.logger.error(err);
       throw new NotFoundException('File not found');
     }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Post('attachments/page-icon')
+  @UseInterceptors(FileInterceptor)
+  async uploadPageIcon(
+    @Req() req: any,
+    @Res() res: FastifyReply,
+    @AuthUser() user: User,
+    @AuthWorkspace() workspace: Workspace,
+  ) {
+    const maxFileSize = bytes(MAX_PAGE_ICON_SIZE);
+
+    let file = null;
+    try {
+      file = await req.file({
+        limits: { fileSize: maxFileSize, fields: 3, files: 1 },
+      });
+    } catch (err: any) {
+      if (err?.statusCode === 413) {
+        throw new PayloadTooLargeException(
+          `File too large. Exceeds the ${MAX_PAGE_ICON_SIZE} limit`,
+        );
+      }
+    }
+
+    if (!file) {
+      throw new BadRequestException('Invalid file upload');
+    }
+
+    try {
+      const attachment = await this.attachmentService.uploadPageIcon(
+        file,
+        user.id,
+        workspace.id,
+      );
+
+      return res.send({
+        id: attachment.id,
+        fileName: attachment.fileName,
+        createdAt: attachment.createdAt,
+      });
+    } catch (err: any) {
+      if (err?.statusCode === 413) {
+        throw new PayloadTooLargeException(
+          `File too large. Exceeds the ${MAX_PAGE_ICON_SIZE} limit`,
+        );
+      }
+      if (err instanceof HttpException) {
+        throw err;
+      }
+      this.logger.error(err);
+      throw new BadRequestException('Error processing file upload.');
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('attachments/page-icons')
+  async listPageIcons(@AuthWorkspace() workspace: Workspace) {
+    const pageIcons = await this.attachmentRepo.findPageIcons(workspace.id);
+
+    return pageIcons.map((pageIcon) => ({
+      id: pageIcon.id,
+      fileName: pageIcon.fileName,
+      createdAt: pageIcon.createdAt,
+      creatorId: pageIcon.creatorId,
+    }));
+  }
+
+  @Get('attachments/public/page-icon/:fileName')
+  async getPublicPageIcon(
+    @Res() res: FastifyReply,
+    @Param('fileName') fileName: string,
+  ) {
+    if (!isValidPageIconFileName(fileName)) {
+      throw new BadRequestException('Invalid file name');
+    }
+
+    const attachment =
+      await this.attachmentRepo.findPageIconByFileName(fileName);
+
+    if (!attachment) {
+      throw new NotFoundException('Page icon not found');
+    }
+
+    try {
+      const fileStream = await this.storageService.readStream(
+        attachment.filePath,
+      );
+      res.headers({
+        'Content-Type': PAGE_ICON_MIME_TYPE,
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      return res.send(fileStream);
+    } catch (err) {
+      this.logger.error(err);
+      throw new NotFoundException('Page icon not found');
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('attachments/page-icons/metadata')
+  async getPageIconMetadata(@AuthWorkspace() workspace: Workspace) {
+    const raw = (workspace.settings as Record<string, any> | null)
+      ?.pageIconLibrary;
+    return this.sanitizePageIconLibraryMetadata(raw);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @Put('attachments/page-icons/metadata')
+  async updatePageIconMetadata(
+    @AuthWorkspace() workspace: Workspace,
+    @Body() body: unknown,
+  ) {
+    const sanitized = this.sanitizePageIconLibraryMetadata(body);
+    const currentWorkspace =
+      (await this.workspaceRepo.findById(workspace.id)) ?? workspace;
+    const prevSettings =
+      (currentWorkspace.settings as Record<string, any> | null) ?? {};
+
+    await this.workspaceRepo.updateWorkspace(
+      {
+        settings: {
+          ...prevSettings,
+          pageIconLibrary: sanitized,
+        },
+      },
+      workspace.id,
+    );
+
+    return sanitized;
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete('attachments/page-icon/:fileName')
+  async deletePageIcon(
+    @AuthUser() user: User,
+    @AuthWorkspace() workspace: Workspace,
+    @Param('fileName') fileName: string,
+  ) {
+    if (!isValidPageIconFileName(fileName)) {
+      throw new BadRequestException('Invalid file name');
+    }
+
+    const attachment = await this.attachmentRepo.findPageIconByFileName(
+      fileName,
+      { workspaceId: workspace.id, excludeDeleted: true },
+    );
+
+    if (!attachment) {
+      throw new NotFoundException('Page icon not found');
+    }
+
+    if (attachment.creatorId !== user.id) {
+      const ability = this.workspaceAbility.createForUser(user, workspace);
+      if (
+        ability.cannot(
+          WorkspaceCaslAction.Manage,
+          WorkspaceCaslSubject.Settings,
+        )
+      ) {
+        throw new ForbiddenException(
+          'Only the creator or workspace admins can delete page icons',
+        );
+      }
+    }
+
+    await this.attachmentService.deletePageIcon(attachment);
+
+    // Best-effort cleanup of custom icon metadata referencing this fileName.
+    try {
+      const prevSettings =
+        (workspace.settings as Record<string, any> | null) ?? {};
+      if (prevSettings.pageIconLibrary) {
+        const meta = this.sanitizePageIconLibraryMetadata(
+          prevSettings.pageIconLibrary,
+        );
+        const hadIcon =
+          Object.prototype.hasOwnProperty.call(meta.icons, fileName) ||
+          meta.order.includes(fileName);
+        if (hadIcon) {
+          delete meta.icons[fileName];
+          meta.order = meta.order.filter((name) => name !== fileName);
+          await this.workspaceRepo.updateWorkspace(
+            {
+              settings: {
+                ...prevSettings,
+                pageIconLibrary: meta,
+              },
+            },
+            workspace.id,
+          );
+        }
+      }
+    } catch (err) {
+      this.logger.warn(`Failed to clean page icon metadata for ${fileName}`, err);
+    }
+
+    return { success: true };
+  }
+
+  private sanitizePageIconLibraryMetadata(raw: unknown): {
+    categories: { id: string; name: string }[];
+    icons: Record<string, { name?: string; categoryId?: string | null }>;
+    order: string[];
+  } {
+    const input =
+      raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+
+    const categories: { id: string; name: string }[] = [];
+    const seenCategoryIds = new Set<string>();
+    if (Array.isArray(input.categories)) {
+      for (const item of input.categories) {
+        if (!item || typeof item !== 'object') continue;
+        const id =
+          typeof (item as any).id === 'string' ? (item as any).id.trim() : '';
+        const name =
+          typeof (item as any).name === 'string'
+            ? (item as any).name.trim().slice(0, 64)
+            : '';
+        if (!id || !name || id === 'all' || seenCategoryIds.has(id)) continue;
+        seenCategoryIds.add(id);
+        categories.push({ id: id.slice(0, 64), name });
+        if (categories.length >= 100) break;
+      }
+    }
+
+    const icons: Record<string, { name?: string; categoryId?: string | null }> =
+      {};
+    if (input.icons && typeof input.icons === 'object' && !Array.isArray(input.icons)) {
+      for (const [fileName, meta] of Object.entries(
+        input.icons as Record<string, unknown>,
+      )) {
+        if (!isValidPageIconFileName(fileName) || !meta || typeof meta !== 'object') {
+          continue;
+        }
+        const rawName =
+          typeof (meta as any).name === 'string'
+            ? (meta as any).name.trim().slice(0, 80)
+            : undefined;
+        const rawCatId =
+          typeof (meta as any).categoryId === 'string' &&
+          seenCategoryIds.has((meta as any).categoryId)
+            ? (meta as any).categoryId
+            : null;
+        const entry: { name?: string; categoryId?: string | null } = {};
+        if (rawName) {
+          entry.name = rawName;
+        }
+        if (rawCatId) {
+          entry.categoryId = rawCatId;
+        }
+        if (entry.name || entry.categoryId) {
+          icons[fileName] = entry;
+        }
+      }
+    }
+
+    const order: string[] = [];
+    const seenOrder = new Set<string>();
+    if (Array.isArray(input.order)) {
+      for (const fileName of input.order) {
+        if (
+          typeof fileName === 'string' &&
+          isValidPageIconFileName(fileName) &&
+          !seenOrder.has(fileName)
+        ) {
+          seenOrder.add(fileName);
+          order.push(fileName);
+        }
+      }
+    }
+
+    return { categories, icons, order };
   }
 
   @ApiKeyScope('read')

@@ -1,5 +1,6 @@
 import { MultipartFile } from '@fastify/multipart';
 import * as path from 'path';
+import { validate as isValidUUID } from 'uuid';
 import { AttachmentType } from './attachment.constants';
 import { bufferMultipartFile, sanitizeFileName } from '../../common/helpers';
 import { getMimeType } from '../../common/helpers';
@@ -73,9 +74,51 @@ export function getAttachmentFolderPath(
       return `${workspaceId}/files`;
     case AttachmentType.Chat:
       return `${workspaceId}/chat-files`;
+    case AttachmentType.PageIcon:
+      return `${workspaceId}/page-icons`;
     default:
       return `${workspaceId}/files`;
   }
+}
+
+// Page icons are always stored as <uuid>.png
+export function isValidPageIconFileName(fileName: string): boolean {
+  if (!fileName) {
+    return false;
+  }
+
+  const ext = path.extname(fileName);
+  const nameWithoutExt = path.basename(fileName, ext);
+
+  return (
+    ext === '.png' &&
+    isValidUUID(nameWithoutExt) &&
+    `${nameWithoutExt}${ext}` === fileName
+  );
+}
+
+const PAGE_ICON_IMAGE_PREFIX = 'img:';
+
+export function extractCustomPageIconFileName(
+  icon?: string | null,
+): string | null {
+  if (!icon || !icon.startsWith(PAGE_ICON_IMAGE_PREFIX)) {
+    return null;
+  }
+  const fileName = icon.slice(PAGE_ICON_IMAGE_PREFIX.length);
+  return isValidPageIconFileName(fileName) ? fileName : null;
+}
+
+const PNG_SIGNATURE = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
+
+export function isPngBuffer(buffer?: Buffer): boolean {
+  return (
+    Boolean(buffer) &&
+    buffer.length >= PNG_SIGNATURE.length &&
+    buffer.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)
+  );
 }
 
 export const validAttachmentTypes = Object.values(AttachmentType);

@@ -12,6 +12,7 @@ import { useReferencesQuery } from "@/features/transclusion/queries/transclusion
 import type { ReferencingPage } from "@/features/transclusion/types/transclusion.types";
 import { buildPageUrl } from "@/features/page/page.utils";
 import classes from "./sync-block-references-dropdown.module.css";
+import { PageIcon } from "@/features/page/components/page-icon";
 
 type Props = {
   sourcePageId: string | null;
@@ -153,7 +154,9 @@ export default function SyncBlockReferencesDropdown({
                       onClick={() => handleOpenChange(false)}
                     >
                       {page.icon ? (
-                        <span className={classes.rowEmoji}>{page.icon}</span>
+                        <span className={classes.rowEmoji}>
+                          <PageIcon icon={page.icon} />
+                        </span>
                       ) : (
                         <span className={classes.rowIcon}>
                           <IconFile size={16} stroke={1.6} />

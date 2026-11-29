@@ -10,17 +10,24 @@ import { StorageService } from '../../../integrations/storage/storage.service';
 import { MultipartFile } from '@fastify/multipart';
 import {
   getAttachmentFolderPath,
+  isPngBuffer,
   PreparedFile,
   prepareFile,
   validateFileType,
 } from '../attachment.utils';
 import { v4 as uuid4, v7 as uuid7 } from 'uuid';
 import { AttachmentRepo } from '@docmost/db/repos/attachment/attachment.repo';
-import { AttachmentType, validImageExtensions } from '../attachment.constants';
+import {
+  AttachmentType,
+  MAX_PAGE_ICON_SIZE,
+  PAGE_ICON_MIME_TYPE,
+  validImageExtensions,
+} from '../attachment.constants';
 import { KyselyDB, KyselyTransaction } from '@docmost/db/types/kysely.types';
 import { Attachment, User, Workspace } from '@docmost/db/types/entity.types';
 import { InjectKysely } from 'nestjs-kysely';
 import { executeTx } from '@docmost/db/utils';
+import * as bytes from 'bytes';
 import { UserRepo } from '@docmost/db/repos/user/user.repo';
 import { WorkspaceRepo } from '@docmost/db/repos/workspace/workspace.repo';
 import { SpaceRepo } from '@docmost/db/repos/space/space.repo';
@@ -265,6 +272,52 @@ export class AttachmentService {
     return attachment;
   }
 
+  async uploadPageIcon(
+    filePromise: Promise<MultipartFile>,
+    userId: string,
+    workspaceId: string,
+  ): Promise<Attachment> {
+    const preparedFile: PreparedFile = await prepareFile(filePromise);
+
+    if (preparedFile.fileSize > bytes(MAX_PAGE_ICON_SIZE)) {
+      throw new PayloadTooLargeException(
+        `File too large. Exceeds the ${MAX_PAGE_ICON_SIZE} limit`,
+      );
+    }
+
+    const hasPngMetadata =
+      preparedFile.fileExtension === '.png' ||
+      preparedFile.mimeType === PAGE_ICON_MIME_TYPE ||
+      preparedFile.multiPartFile?.mimetype === PAGE_ICON_MIME_TYPE;
+
+    if (!hasPngMetadata || !isPngBuffer(preparedFile.buffer)) {
+      throw new BadRequestException('Page icon must be a PNG image');
+    }
+
+    preparedFile.fileName = uuid4() + '.png';
+    preparedFile.fileExtension = '.png';
+    preparedFile.mimeType = PAGE_ICON_MIME_TYPE;
+
+    const filePath = `${getAttachmentFolderPath(AttachmentType.PageIcon, workspaceId)}/${preparedFile.fileName}`;
+
+    await this.uploadToDrive(filePath, preparedFile.buffer);
+
+    try {
+      return await this.saveAttachment({
+        preparedFile,
+        filePath,
+        type: AttachmentType.PageIcon,
+        userId,
+        workspaceId,
+      });
+    } catch (err) {
+      // delete uploaded file on db insert failure
+      this.logger.error(err);
+      await this.deleteRedundantFile(filePath);
+      throw new BadRequestException('Failed to upload page icon');
+    }
+  }
+
   async deleteRedundantFile(filePath: string) {
     try {
       await this.storageService.delete(filePath);
@@ -277,6 +330,49 @@ export class AttachmentService {
   async deleteAttachment(attachment: Attachment) {
     await this.storageService.delete(attachment.filePath);
     await this.attachmentRepo.deleteAttachmentById(attachment.id);
+  }
+
+  async deletePageIcon(
+    attachment: Attachment,
+  ): Promise<'deleted' | 'soft-deleted'> {
+    const referenced = await this.attachmentRepo.isPageIconReferenced(
+      attachment.workspaceId,
+      attachment.fileName,
+    );
+
+    if (referenced) {
+      await this.attachmentRepo.softDeleteAttachmentById(attachment.id);
+      return 'soft-deleted';
+    }
+
+    await this.deleteAttachment(attachment);
+    return 'deleted';
+  }
+
+  async handleDeleteUnusedPageIcon(opts: {
+    workspaceId: string;
+    fileName: string;
+  }): Promise<void> {
+    const { workspaceId, fileName } = opts;
+    const attachment = await this.attachmentRepo.findPageIconByFileName(
+      fileName,
+      { workspaceId },
+    );
+
+    // Fast path: ignore active (not soft-deleted) or already removed icons.
+    if (!attachment || !attachment.deletedAt) {
+      return;
+    }
+
+    const stillUsed = await this.attachmentRepo.isPageIconReferenced(
+      workspaceId,
+      fileName,
+    );
+    if (stillUsed) {
+      return;
+    }
+
+    await this.deleteAttachment(attachment);
   }
 
   async uploadToDrive(filePath: string, fileContent: Buffer | Readable) {

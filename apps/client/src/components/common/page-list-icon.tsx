@@ -1,18 +1,11 @@
-import { ThemeIcon } from "@mantine/core";
-import { IconFileDescription, IconTable } from "@tabler/icons-react";
+import { PageIcon } from "@/features/page/components/page-icon";
 
 type Props = {
   icon?: string | null;
   isBase?: boolean;
+  size?: number;
 };
 
-export function PageListIcon({ icon, isBase }: Props) {
-  if (icon) {
-    return <>{icon}</>;
-  }
-  return (
-    <ThemeIcon variant="transparent" color="gray" size={18}>
-      {isBase ? <IconTable size={18} /> : <IconFileDescription size={18} />}
-    </ThemeIcon>
-  );
+export function PageListIcon({ icon, isBase, size = 18 }: Props) {
+  return <PageIcon icon={icon} isBase={isBase} size={size} />;
 }

@@ -462,15 +462,6 @@ importers:
       '@mantine/spotlight':
         specifier: 9.8.0
         version: 9.8.0(@mantine/core@9.8.0(@mantine/hooks@9.8.0(react@19.2.7))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@mantine/hooks@9.8.0(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@slidoapp/emoji-mart':
-        specifier: 5.8.7
-        version: 5.8.7
-      '@slidoapp/emoji-mart-data':
-        specifier: 1.2.4
-        version: 1.2.4
-      '@slidoapp/emoji-mart-react':
-        specifier: 1.1.5
-        version: 1.1.5(@slidoapp/emoji-mart@5.8.7)(react@19.2.7)
       '@tabler/icons-react':
         specifier: 3.40.0
         version: 3.40.0(react@19.2.7)
@@ -4047,18 +4038,6 @@ packages:
 
   '@sinonjs/fake-timers@15.1.1':
     resolution: {integrity: sha512-cO5W33JgAPbOh07tvZjUOJ7oWhtaqGHiZw+11DPbyqh2kHTBc3eF/CjJDeQ4205RLQsX6rxCuYOroFQwl7JDRw==}
-
-  '@slidoapp/emoji-mart-data@1.2.4':
-    resolution: {integrity: sha512-wyZjYb0Q/Cxgq+90G9Bs8Ynvaed3WMgXhkKs/7LOFd5XWfdQ5XQEPeiv52xp8zuNHjCQK964JiK/YP0g0bpQsQ==}
-
-  '@slidoapp/emoji-mart-react@1.1.5':
-    resolution: {integrity: sha512-I0FPvnxazx8AjiWXvU3KcusZ0Aw+FpC57ikyXyeHi9aMUUSYZbXkiaIumKmYtAPWP/9S+q3cCWXnECFHokOV1A==}
-    peerDependencies:
-      '@slidoapp/emoji-mart': ^5.6
-      react: ^16.8 || ^17 || ^18 || ^19
-
-  '@slidoapp/emoji-mart@5.8.7':
-    resolution: {integrity: sha512-zn8CBoZRFY0M0Tps0rFgcbu1nhQDmnSoD8CqkTVobI9k3MK2WHIYRp50DXhMxRoQnoct4nomrVaY9kU01ARDTQ==}
 
   '@smithy/core@3.39.0':
     resolution: {integrity: sha512-JJ/46AWQ4ipS1N2eZmUj7yzIhH8NhQIfAE+dce7NSB6dmFh+7hvD4pbofcoT4I0Xzfy/LNhZx3V2QhwYyAiqdg==}
@@ -13192,15 +13171,6 @@ snapshots:
   '@sinonjs/fake-timers@15.1.1':
     dependencies:
       '@sinonjs/commons': 3.0.1
-
-  '@slidoapp/emoji-mart-data@1.2.4': {}
-
-  '@slidoapp/emoji-mart-react@1.1.5(@slidoapp/emoji-mart@5.8.7)(react@19.2.7)':
-    dependencies:
-      '@slidoapp/emoji-mart': 5.8.7
-      react: 19.2.7
-
-  '@slidoapp/emoji-mart@5.8.7': {}
 
   '@smithy/core@3.39.0':
     dependencies:

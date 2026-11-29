@@ -18,6 +18,7 @@ import { formattedDate, shortTimeAgo } from "@/lib/time";
 import { useSubpages } from "./use-subpages";
 import type { SubpageListItem } from "./subpages.utils";
 import classes from "./subpages.module.css";
+import { PageIcon } from "@/features/page/components/page-icon";
 
 type SubpageItemProps = {
   page: SubpageListItem;
@@ -97,7 +98,7 @@ export default function SubpageItem({
 
         <Link to={pageUrl} className={classes.link} draggable={false}>
           <span className={classes.icon} aria-hidden>
-            {page.icon || <IconFileDescription size={18} stroke={1.5} />}
+            <PageIcon icon={page.icon} />
           </span>
           <span className={classes.title}>{title}</span>
           {updatedAt && (

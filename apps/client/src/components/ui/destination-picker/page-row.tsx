@@ -6,6 +6,7 @@ import { IPage } from "@/features/page/types/page.types";
 import { getPageTitle } from "@/features/page/page.utils";
 import { PageChildren } from "./page-children";
 import classes from "./destination-picker.module.css";
+import { PageIcon } from "@/features/page/components/page-icon";
 
 type PageRowProps = {
   page: Partial<IPage>;
@@ -82,7 +83,7 @@ export function PageRow({
 
         <div className={classes.iconWrapper}>
           {page.icon ? (
-            page.icon
+            <PageIcon icon={page.icon} />
           ) : (
             <ActionIcon
               component="div"

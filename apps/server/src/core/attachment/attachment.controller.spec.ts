@@ -232,6 +232,7 @@ describe.each([
       templateRepo as any,
       spaceMemberRepo as any,
       moduleRef as any,
+      {} as any,
     );
     controllerRef = controller;
 

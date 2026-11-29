@@ -27,6 +27,7 @@ export enum QueueJob {
   ATTACHMENT_INDEXING = 'attachment-indexing',
   DELETE_PAGE_ATTACHMENTS = 'delete-page-attachments',
   DELETE_UNUSED_COVER = 'delete-unused-cover',
+  DELETE_UNUSED_PAGE_ICON = 'delete-unused-page-icon',
   DELETE_AI_CHAT_ATTACHMENTS = 'delete-ai-chat-attachments',
   DELETE_TEMPLATE_ATTACHMENTS = 'delete-template-attachments',
 

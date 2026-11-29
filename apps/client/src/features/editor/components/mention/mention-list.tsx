@@ -44,6 +44,7 @@ import { useTranslation } from "react-i18next";
 import { useQueryEmit } from "@/features/websocket/use-query-emit";
 import { extractPageSlugId } from "@/lib";
 import { AutoTooltipText } from "@/components/ui/auto-tooltip-text.tsx";
+import { PageIcon } from "@/features/page/components/page-icon";
 
 const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
   const [selectedIndex, setSelectedIndex] = useState(1);
@@ -428,9 +429,7 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
                     color="gray"
                     size="sm"
                   >
-                    {item.icon || (
-                      <IconFileDescription size={18} stroke={1.5} />
-                    )}
+                    <PageIcon icon={item.icon} />
                   </ActionIcon>
 
                   <div style={{ flex: 1, minWidth: 0 }}>

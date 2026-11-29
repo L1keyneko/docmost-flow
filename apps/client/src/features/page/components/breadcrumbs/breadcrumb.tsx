@@ -21,13 +21,19 @@ import { usePageQuery } from "@/features/page/queries/page-query.ts";
 import { extractPageSlugId } from "@/lib";
 import { useMediaQuery } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
+import { PageIcon } from "@/features/page/components/page-icon";
 
 function getTitle(node: SpaceTreeNode, t: TFunction) {
   const name = getPageTitle(node.name, node.isBase, t);
-  if (node.icon) {
-    return `${node.icon} ${name}`;
+  if (!node.icon) {
+    return name;
   }
-  return name;
+  return (
+    <span className={classes.titleWithIcon}>
+      <PageIcon icon={node.icon} />
+      <span>{name}</span>
+    </span>
+  );
 }
 
 export default function Breadcrumb() {

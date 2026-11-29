@@ -1,33 +1,14 @@
-import React, { ReactNode, useEffect, useState } from "react";
-import {
-  ActionIcon,
-  Popover,
-  Button,
-  useMantineColorScheme,
-} from "@mantine/core";
-import { useClickOutside, useDisclosure, useWindowEvent } from "@mantine/hooks";
-import { Suspense } from "react";
+import React, { ReactNode, useState } from "react";
+import { ActionIcon, Button, Popover, TextInput } from "@mantine/core";
+import { useDisclosure, useWindowEvent } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
-import { lazyWithPrefetch } from "@/lib/lazy-prefetch.ts";
-
-// Load the picker module AND the emoji data in parallel inside the lazy
-// resolution, then bind the data into the component. React.lazy only finishes
-// suspending once both are in memory, so the Suspense boundary hides the
-// Remove button until the Picker can render with real content.
-const Picker = lazyWithPrefetch(async () => {
-  const [pickerModule, dataModule] = await Promise.all([
-    import("@slidoapp/emoji-mart-react"),
-    import("@slidoapp/emoji-mart-data"),
-  ]);
-  const PickerComp = pickerModule.default;
-  const data = dataModule.default;
-  return {
-    default: (props: any) => <PickerComp {...props} data={data} />,
-  };
-});
+import { IconSearch } from "@tabler/icons-react";
+import { EmojiGrid } from "@/features/page/components/document-icon-picker/emoji-grid";
+import { pushFrequentEmoji } from "@/features/page/components/document-icon-picker/emoji-utils";
+import classes from "@/features/page/components/document-icon-picker/document-icon-picker.module.css";
 
 export interface EmojiPickerInterface {
-  onEmojiSelect: (emoji: any) => void;
+  onEmojiSelect: (emoji: { native: string }) => void;
   icon: ReactNode;
   removeEmojiAction?: () => void;
   readOnly: boolean;
@@ -39,6 +20,10 @@ export interface EmojiPickerInterface {
   };
 }
 
+/**
+ * Compact emoji-only picker used by callouts, templates and announcements.
+ * Page icons use `DocumentIconPicker` instead (emoji + icon libraries + upload).
+ */
 function EmojiPicker({
   onEmojiSelect,
   icon,
@@ -48,17 +33,8 @@ function EmojiPicker({
 }: EmojiPickerInterface) {
   const { t } = useTranslation();
   const [opened, handlers] = useDisclosure(false);
-  const { colorScheme } = useMantineColorScheme();
-  const [target, setTarget] = useState<HTMLElement | null>(null);
-  const [dropdown, setDropdown] = useState<HTMLDivElement | null>(null);
+  const [query, setQuery] = useState("");
 
-  useClickOutside(
-    () => handlers.close(),
-    ["mousedown", "touchstart"],
-    [dropdown, target],
-  );
-
-  // We need this because the default Mantine popover closeOnEscape does not work
   useWindowEvent("keydown", (event) => {
     if (opened && event.key === "Escape") {
       event.stopPropagation();
@@ -67,40 +43,9 @@ function EmojiPicker({
     }
   });
 
-  // emoji-mart's built-in autoFocus calls .focus() without preventScroll, which
-  // makes the browser scroll every scrollable ancestor of the search input to
-  // bring it on screen — including the page editor's scroll container, so the
-  // page jumps to the top whenever the picker is opened from a scrolled-down
-  // position. The search input lives inside the <em-emoji-picker> custom
-  // element's shadow root, so we poll for it after the dropdown mounts and
-  // focus it ourselves with preventScroll.
-  useEffect(() => {
-    if (!opened || !dropdown) return;
-    let cancelled = false;
-    let rafId = 0;
-    const tryFocus = (attempts: number) => {
-      if (cancelled) return;
-      const pickerEl = dropdown.querySelector("em-emoji-picker");
-      const input = pickerEl?.shadowRoot?.querySelector<HTMLInputElement>(
-        'input[type="search"]',
-      );
-      if (input) {
-        input.focus({ preventScroll: true });
-        return;
-      }
-      if (attempts < 60) {
-        rafId = requestAnimationFrame(() => tryFocus(attempts + 1));
-      }
-    };
-    rafId = requestAnimationFrame(() => tryFocus(0));
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(rafId);
-    };
-  }, [opened, dropdown]);
-
-  const handleEmojiSelect = (emoji) => {
-    onEmojiSelect(emoji);
+  const handleSelect = (char: string) => {
+    pushFrequentEmoji(char);
+    onEmojiSelect({ native: char });
     handlers.close();
   };
 
@@ -113,12 +58,13 @@ function EmojiPicker({
     <Popover
       opened={opened}
       onClose={handlers.close}
-      width={332}
+      width={336}
       position="bottom"
       disabled={readOnly}
       closeOnEscape={true}
+      trapFocus={false}
     >
-      <Popover.Target ref={setTarget}>
+      <Popover.Target>
         <ActionIcon
           c={actionIconProps?.c || "gray"}
           variant={actionIconProps?.variant || "transparent"}
@@ -132,32 +78,48 @@ function EmojiPicker({
           {icon}
         </ActionIcon>
       </Popover.Target>
-      <Suspense fallback={null}>
-        <Popover.Dropdown bg="000" style={{ border: "none" }} ref={setDropdown}>
-          <Picker
-            onEmojiSelect={handleEmojiSelect}
-            perLine={8}
-            skinTonePosition="search"
-            theme={colorScheme}
-          />
-          {removeEmojiAction && (
-            <Button
-              variant="default"
-              c="gray"
+
+      <Popover.Dropdown p={0}>
+        <div style={{ width: 320 }}>
+          <div className={classes.search}>
+            <TextInput
               size="xs"
+              className={classes.searchInput}
+              placeholder={t("Filter…")}
+              value={query}
+              onChange={(event) => setQuery(event.currentTarget.value)}
+              leftSection={<IconSearch size={14} stroke={1.6} />}
+              leftSectionWidth={30}
+              radius="xl"
+              variant="default"
+            />
+          </div>
+
+          <div className={classes.body} style={{ height: 320 }}>
+            <EmojiGrid query={query} onSelect={handleSelect} />
+          </div>
+
+          {removeEmojiAction && (
+            <div
               style={{
-                position: "absolute",
-                zIndex: 2,
-                bottom: "1rem",
-                right: "1rem",
+                display: "flex",
+                justifyContent: "flex-end",
+                padding: "8px 12px",
+                borderTop: "1px solid var(--mantine-color-default-border)",
               }}
-              onClick={handleRemoveEmoji}
             >
-              {t("Remove")}
-            </Button>
+              <Button
+                variant="default"
+                c="gray"
+                size="xs"
+                onClick={handleRemoveEmoji}
+              >
+                {t("Remove")}
+              </Button>
+            </div>
           )}
-        </Popover.Dropdown>
-      </Suspense>
+        </div>
+      </Popover.Dropdown>
     </Popover>
   );
 }

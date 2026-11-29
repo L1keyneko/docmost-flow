@@ -176,6 +176,67 @@ export class AttachmentRepo {
       .execute();
   }
 
+  async findPageIcons(workspaceId: string): Promise<Attachment[]> {
+    return this.db
+      .selectFrom('attachments')
+      .select(this.baseFields)
+      .where('type', '=', AttachmentType.PageIcon)
+      .where('workspaceId', '=', workspaceId)
+      .where('deletedAt', 'is', null)
+      .orderBy('createdAt', 'desc')
+      .execute();
+  }
+
+  async findPageIconByFileName(
+    fileName: string,
+    opts?: {
+      workspaceId?: string;
+      excludeDeleted?: boolean;
+      trx?: KyselyTransaction;
+    },
+  ): Promise<Attachment> {
+    const db = dbOrTx(this.db, opts?.trx);
+
+    let query = db
+      .selectFrom('attachments')
+      .select(this.baseFields)
+      .where('type', '=', AttachmentType.PageIcon)
+      .where('fileName', '=', fileName);
+
+    if (opts?.workspaceId) {
+      query = query.where('workspaceId', '=', opts.workspaceId);
+    }
+
+    if (opts?.excludeDeleted) {
+      query = query.where('deletedAt', 'is', null);
+    }
+
+    return query.executeTakeFirst();
+  }
+
+  async isPageIconReferenced(
+    workspaceId: string,
+    fileName: string,
+  ): Promise<boolean> {
+    const row = await this.db
+      .selectFrom('pages')
+      .select('id')
+      .where('workspaceId', '=', workspaceId)
+      .where('icon', '=', `img:${fileName}`)
+      .limit(1)
+      .executeTakeFirst();
+
+    return Boolean(row);
+  }
+
+  async softDeleteAttachmentById(attachmentId: string): Promise<void> {
+    await this.db
+      .updateTable('attachments')
+      .set({ deletedAt: new Date() })
+      .where('id', '=', attachmentId)
+      .execute();
+  }
+
   async updateAttachmentsByTemplateId(
     updatable: UpdatableAttachment,
     templateId: string,

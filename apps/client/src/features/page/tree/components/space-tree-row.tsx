@@ -2,15 +2,9 @@ import { Link, useParams } from "react-router-dom";
 import { useAtom } from "jotai";
 import { useTranslation } from "react-i18next";
 import { ActionIcon, rem } from "@mantine/core";
-import {
-  IconChevronDown,
-  IconFileDescription,
-  IconPlus,
-  IconPointFilled,
-  IconTable,
-} from "@tabler/icons-react";
+import { IconChevronDown, IconPlus, IconPointFilled } from "@tabler/icons-react";
 
-import EmojiPicker from "@/components/ui/emoji-picker.tsx";
+import DocumentIconPicker from "@/components/ui/document-icon-picker.tsx";
 import { buildPageUrl } from "@/features/page/page.utils.ts";
 import { getPageTitle } from "@/features/page/page.utils";
 import { usePagePrefetch } from "@/features/page/hooks/use-page-prefetch";
@@ -84,10 +78,10 @@ export function SpaceTreeRow({
     e.stopPropagation();
   };
 
-  const handleEmojiSelect = (emoji: { native: string }) => {
-    handleUpdateNodeIcon(node.id, emoji.native);
+  const handleIconSelect = (icon: string) => {
+    handleUpdateNodeIcon(node.id, icon);
     updatePageMutation
-      .mutateAsync({ pageId: node.id, icon: emoji.native })
+      .mutateAsync({ pageId: node.id, icon })
       .then((data) => {
         setTimeout(() => {
           emit({
@@ -95,7 +89,7 @@ export function SpaceTreeRow({
             spaceId: node.spaceId,
             entity: ["pages"],
             id: node.id,
-            payload: { icon: emoji.native, parentPageId: data.parentPageId },
+            payload: { icon, parentPageId: data.parentPageId },
           });
         }, 50);
       });
@@ -160,20 +154,25 @@ export function SpaceTreeRow({
         onToggle={toggleOpen}
       />
 
-      <div data-page-action onClick={handleEmojiIconClick} style={{ marginRight: "4px" }}>
-        <EmojiPicker
-          onEmojiSelect={handleEmojiSelect}
-          icon={
-            node.icon ? (
-              node.icon
-            ) : node.isBase ? (
-              <IconTable size={18} />
-            ) : (
-              <IconFileDescription size="18" />
-            )
-          }
+      <div
+        data-page-action
+        onClick={handleEmojiIconClick}
+        style={{
+          marginRight: "4px",
+          display: "flex",
+          alignItems: "center",
+          // The icon reads slightly high next to CJK titles; nudge it down to
+          // match the text's optical center.
+          position: "relative",
+          top: 1,
+        }}
+      >
+        <DocumentIconPicker
+          icon={node.icon}
+          isBase={node.isBase}
+          onIconSelect={handleIconSelect}
+          onRemove={handleRemoveEmoji}
           readOnly={!canEdit}
-          removeEmojiAction={handleRemoveEmoji}
           actionIconProps={{ tabIndex: -1 }}
         />
       </div>

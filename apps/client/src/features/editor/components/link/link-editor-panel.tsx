@@ -10,6 +10,7 @@ import { IconFileDescription, IconLink, IconWorld } from "@tabler/icons-react";
 import { useLinkEditorState } from "@/features/editor/components/link/use-link-editor-state.tsx";
 import { LinkEditorPanelProps } from "@/features/editor/components/link/types.ts";
 import { useTranslation } from "react-i18next";
+import { PageIcon } from "@/features/page/components/page-icon";
 import { useSearchSuggestionsQuery } from "@/features/search/queries/search-query.ts";
 import { useSpaceQuery } from "@/features/space/queries/space-query.ts";
 import { useParams } from "react-router-dom";
@@ -181,7 +182,7 @@ export const LinkEditorPanel = ({
                 >
                   <Group gap={10} wrap="nowrap" align="flex-start">
                     <span className={classes.pageIcon}>
-                      {page.icon || <IconFileDescription size={18} stroke={1.5} />}
+                      <PageIcon icon={page.icon} size={18} />
                     </span>
 
                     <div style={{ flex: 1, minWidth: 0 }}>

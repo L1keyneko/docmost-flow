@@ -59,6 +59,7 @@ import {
   INTERNAL_LINK_REGEX,
   extractPageSlugId,
 } from '../../../integrations/export/utils';
+import { extractCustomPageIconFileName } from '../../attachment/attachment.utils';
 import { markdownToHtml } from '@docmost/editor-ext';
 import { WatcherService } from '../../watcher/watcher.service';
 import { sql } from 'kysely';
@@ -335,6 +336,7 @@ export class PageService {
 
     if (edit || hasContentUpdate) {
       this.scheduleCoverCleanup(page, coverFields);
+      this.schedulePageIconCleanup(page, icon);
       this.generalQueue
         .add(QueueJob.ADD_PAGE_WATCHERS, {
           userIds: [user.id],
@@ -446,6 +448,31 @@ export class PageService {
     }).catch((err) =>
       this.logger.warn(`Failed to queue cover cleanup: ${err.message}`),
     );
+  }
+
+  private schedulePageIconCleanup(
+    page: Page,
+    nextIcon: string | null | undefined,
+  ): void {
+    if (nextIcon === undefined || nextIcon === page.icon) return;
+
+    const oldFileName = extractCustomPageIconFileName(page.icon);
+    if (!oldFileName) return;
+
+    const jobId = `page-icon-cleanup-${page.workspaceId}-${oldFileName}`;
+    this.attachmentQueue
+      .add(
+        QueueJob.DELETE_UNUSED_PAGE_ICON,
+        { workspaceId: page.workspaceId, fileName: oldFileName },
+        {
+          jobId,
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
+      )
+      .catch((err) =>
+        this.logger.warn(`Failed to queue page icon cleanup: ${err.message}`),
+      );
   }
 
   async updatePageContent(
@@ -1348,12 +1375,12 @@ export class PageService {
       .withRecursive('page_descendants', (db) =>
         db
           .selectFrom('pages')
-          .select(['id'])
+          .select(['id', 'icon'])
           .where('id', '=', pageId)
           .unionAll((exp) =>
             exp
               .selectFrom('pages as p')
-              .select(['p.id'])
+              .select(['p.id', 'p.icon'])
               .innerJoin('page_descendants as pd', 'pd.id', 'p.parentPageId'),
           ),
       )
@@ -1362,6 +1389,13 @@ export class PageService {
       .execute();
 
     const pageIds = descendants.map((d) => d.id);
+    const customIconFileNames = new Set<string>();
+    for (const d of descendants) {
+      const fileName = extractCustomPageIconFileName(d.icon);
+      if (fileName) {
+        customIconFileNames.add(fileName);
+      }
+    }
 
     // Queue attachment deletion for all pages with unique job IDs to prevent duplicates
     for (const id of pageIds) {
@@ -1383,6 +1417,23 @@ export class PageService {
 
     if (pageIds.length > 0) {
       await this.db.deleteFrom('pages').where('id', 'in', pageIds).execute();
+      for (const fileName of customIconFileNames) {
+        this.attachmentQueue
+          .add(
+            QueueJob.DELETE_UNUSED_PAGE_ICON,
+            { workspaceId, fileName },
+            {
+              jobId: `page-icon-cleanup-${workspaceId}-${fileName}`,
+              removeOnComplete: true,
+              removeOnFail: true,
+            },
+          )
+          .catch((err) =>
+            this.logger.warn(
+              `Failed to queue page icon cleanup: ${err.message}`,
+            ),
+          );
+      }
       this.eventEmitter.emit(EventName.PAGE_DELETED, {
         pageIds: pageIds,
         workspaceId,

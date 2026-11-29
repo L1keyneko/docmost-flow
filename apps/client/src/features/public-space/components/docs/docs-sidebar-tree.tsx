@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { useAtom, useSetAtom } from "jotai";
 import { useTranslation } from "react-i18next";
 import { IconChevronRight } from "@tabler/icons-react";
+import { PageIcon } from "@/features/page/components/page-icon";
 import { ActionIcon } from "@mantine/core";
 import { extractPageSlugId } from "@/lib";
 import {
@@ -167,7 +168,7 @@ function DocsTreeRow({
       ))}
       {node.icon && (
         <span className={styles.treeIcon} aria-hidden>
-          {node.icon}
+          <PageIcon icon={node.icon} />
         </span>
       )}
       <span className={styles.treeText}>{node.name || t("untitled")}</span>

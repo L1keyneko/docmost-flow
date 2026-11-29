@@ -3,6 +3,7 @@ import { ActionIcon, Anchor } from "@mantine/core";
 import { IconFileDescription } from "@tabler/icons-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { usePageQuery } from "@/features/page/queries/page-query.ts";
+import { PageIcon } from "@/features/page/components/page-icon";
 import { useSharePageQuery } from "@/features/share/queries/share-query.ts";
 import { usePublicSpacePageQuery } from "@/features/public-space/queries/public-space-query.ts";
 import {
@@ -188,19 +189,9 @@ export default function MentionView(props: NodeViewProps) {
           underline="never"
           className={classes.pageMentionLink}
         >
-          {page?.icon ? (
-            <span style={{ marginRight: "4px" }}>{page.icon}</span>
-          ) : (
-            <ActionIcon
-              variant="transparent"
-              color="gray"
-              component="span"
-              size={18}
-              style={{ verticalAlign: "text-bottom" }}
-            >
-              <IconFileDescription size={18} />
-            </ActionIcon>
-          )}
+          <span style={{ marginRight: "4px", display: "inline-flex", verticalAlign: "text-bottom" }}>
+            <PageIcon icon={page?.icon} size={18} />
+          </span>
 
           <span className={classes.pageMentionText}>
             {page?.title || label}

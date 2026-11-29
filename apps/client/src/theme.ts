@@ -48,6 +48,11 @@ export const theme = createTheme({
     red,
   },
   defaultRadius: 'sm',
+  // Twemoji is listed first so emoji get the same flat glyphs on every
+  // platform. Its @font-face unicode-range claims only emoji codepoints, so
+  // regular text and numbers still fall through to the system stack.
+  fontFamily:
+    '"Docmost Emoji", -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji',
   components: {
     Portal: Portal.extend({
       defaultProps: { target: sharedPortalNode },

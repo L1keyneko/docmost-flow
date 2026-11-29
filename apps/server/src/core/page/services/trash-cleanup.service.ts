@@ -5,6 +5,7 @@ import { KyselyDB } from '@docmost/db/types/kysely.types';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { QueueJob, QueueName } from '../../../integrations/queue/constants';
+import { extractCustomPageIconFileName } from '../../attachment/attachment.utils';
 
 const DEFAULT_RETENTION_DAYS = 30;
 
@@ -76,12 +77,12 @@ export class TrashCleanupService {
       .withRecursive('page_descendants', (db) =>
         db
           .selectFrom('pages')
-          .select(['id'])
+          .select(['id', 'icon', 'workspaceId'])
           .where('id', '=', pageId)
           .unionAll((exp) =>
             exp
               .selectFrom('pages as p')
-              .select(['p.id'])
+              .select(['p.id', 'p.icon', 'p.workspaceId'])
               .innerJoin('page_descendants as pd', 'pd.id', 'p.parentPageId'),
           ),
       )
@@ -90,6 +91,16 @@ export class TrashCleanupService {
       .execute();
 
     const pageIds = descendants.map((d) => d.id);
+    const customIconsToCheck = new Map<string, { workspaceId: string; fileName: string }>();
+    for (const d of descendants) {
+      const fileName = extractCustomPageIconFileName(d.icon);
+      if (fileName) {
+        customIconsToCheck.set(`${d.workspaceId}:${fileName}`, {
+          workspaceId: d.workspaceId,
+          fileName,
+        });
+      }
+    }
 
     this.logger.debug(
       `Cleaning up page ${pageId} with ${pageIds.length - 1} descendants`,
@@ -116,6 +127,17 @@ export class TrashCleanupService {
     try {
       if (pageIds.length > 0) {
         await this.db.deleteFrom('pages').where('id', 'in', pageIds).execute();
+        for (const item of customIconsToCheck.values()) {
+          await this.attachmentQueue.add(
+            QueueJob.DELETE_UNUSED_PAGE_ICON,
+            item,
+            {
+              jobId: `page-icon-cleanup-${item.workspaceId}-${item.fileName}`,
+              removeOnComplete: true,
+              removeOnFail: true,
+            },
+          );
+        }
       }
     } catch (error) {
       // Log but don't throw - pages might have been deleted by another node

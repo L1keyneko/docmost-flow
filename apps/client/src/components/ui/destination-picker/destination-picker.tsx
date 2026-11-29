@@ -1,7 +1,8 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { ActionIcon, TextInput, ScrollArea, Loader } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconSearch, IconFileDescription } from "@tabler/icons-react";
+import { IconSearch } from "@tabler/icons-react";
+import { PageIcon } from "@/features/page/components/page-icon";
 import { useTranslation } from "react-i18next";
 import {
   useGetSpacesQuery,
@@ -182,18 +183,7 @@ export function DestinationPicker({
                     }}
                   >
                     <div className={classes.iconWrapper}>
-                      {page.icon ? (
-                        page.icon
-                      ) : (
-                        <ActionIcon
-                          component="div"
-                          variant="transparent"
-                          c="gray"
-                          size={22}
-                        >
-                          <IconFileDescription size={18} />
-                        </ActionIcon>
-                      )}
+                      <PageIcon icon={page.icon} size={18} />
                     </div>
                     <div className={classes.pageTitle}>
                       {page.title || t("Untitled")}

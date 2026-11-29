@@ -16,6 +16,7 @@ import { CustomAvatar } from "@/components/ui/custom-avatar";
 import { INotification } from "../types/notification.types";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { PageIcon } from "@/features/page/components/page-icon";
 import { useState } from "react";
 import { useMarkReadMutation } from "../queries/notification-query";
 import { buildPageUrl, getPageTitle } from "@/features/page/page.utils";
@@ -210,17 +211,7 @@ export function NotificationItem({
 
           {notification.page && (
             <Group gap={4} mt={2} wrap="nowrap">
-              {notification.page.icon ? (
-                <Text size="xs" style={{ flexShrink: 0 }}>
-                  {notification.page.icon}
-                </Text>
-              ) : (
-                <IconFileDescription
-                  size={14}
-                  stroke={1.5}
-                  style={{ flexShrink: 0, color: "var(--mantine-color-dimmed)" }}
-                />
-              )}
+              <PageIcon icon={notification.page.icon} size={14} />
               <Text size="xs" c="dimmed" lineClamp={1}>
                 {getPageTitle(notification.page.title, undefined, t)}
               </Text>

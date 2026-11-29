@@ -1,62 +1,118 @@
-<div align="center">
-    <h1><b>Docmost</b></h1>
-    <p>
-        Open-source collaborative wiki and documentation software.
-        <br />
-        <a href="https://docmost.com"><strong>Website</strong></a> | 
-        <a href="https://docmost.com/docs"><strong>Documentation</strong></a> |
-        <a href="https://twitter.com/DocmostHQ"><strong>Twitter / X</strong></a>
-    </p>
-</div>
-<br />
+# Docmost-LikeyLibrary (Docmost-LL)
 
-## Getting started
+**Docmost-LikeyLibrary**（简称 **Docmost-LL**）是基于开源协作式 Wiki 与文档管理平台 [Docmost](https://github.com/docmost/docmost) 的社区增强衍生版本，优化文档阅读与编辑体验。
 
-To get started with Docmost, please refer to our [documentation](https://docmost.com/docs) or try our [cloud version](https://docmost.com/pricing) .
+> 上游原版说明请参见 [README.docmost.md](./README.docmost.md)。
 
-## Features
+## 版本号说明
 
-- Real-time collaboration
-- Diagrams (Draw.io, Excalidraw and Mermaid)
-- Spaces
-- Permissions management
-- Groups
-- Comments
-- Page history
-- Search
-- File attachments
-- Embeds (Airtable, Loom, Miro and more)
-- Translations (10+ languages)
+本项目采用 `v<upstream>-ll.<n>` 格式的版本号（例如 `v0.98.0-ll.1`）：
 
-### Screenshots
+- `v<upstream>`：对应所基于的 Docmost 官方发行版本；
+- `-ll.<n>`：基于该上游版本的 Docmost-LL 修订序号。
 
-<p align="center">
-<img alt="home" src="https://docmost.com/screenshots/home.png" width="70%">
-<img alt="editor" src="https://docmost.com/screenshots/editor.png" width="70%">
-</p>
+## 衍生特性
 
-### License
-Docmost core is licensed under the open-source AGPL 3.0 license.  
-Enterprise features are available under an enterprise license (Enterprise Edition).  
+### 1. 付费许可证功能入口隐藏
 
-All files in the following directories are licensed under the Docmost Enterprise license defined in `packages/ee/License`.
-  - apps/server/src/ee
-  - apps/client/src/ee
-  - packages/ee
+Docmost 社区版默认仍会展示部分仅在付费许可证下可用的界面入口与升级提示。Docmost-LL 在「设置 → 偏好设置」中新增了**隐藏付费许可证功能**开关（**默认开启隐藏**），隐藏入口列表如下：
 
-### Contributing
+- **首页**
+  - 模板入口
+- **设置界面**
+  - 侧栏入口：API 密钥、Security & SSO、公告、已验证页面、API 管理、AI 设置、审计日志与 SIEM
+  - 常规设置：允许成员创建模板、允许个人空间
+  - 个人资料：两步验证
+- **空间设置**
+  - 安全分栏
+- **文档页面**
+  - 添加验证图标、添加验证菜单
+  - `/` 斜杠菜单与更多插入项中的 Base、Kanban、Calendar
 
-See the [development documentation](https://docmost.com/docs/self-hosting/development)
+### 2. 编辑器体验优化
 
-## Thanks
-Special thanks to;
+#### 2.1 独立浮动工具栏开关
 
-<img width="100" alt="Crowdin" src="https://github.com/user-attachments/assets/a6c3d352-e41b-448d-b6cd-3fbca3109f07" />
+在 Docmost 原版中，开启固定编辑器工具栏时会同步禁用浮动工具栏。Docmost-LL 新增了独立的浮动工具栏偏好开关，支持工具栏同时启用。
 
-[Crowdin](https://crowdin.com/) for providing access to their localization platform.
+设计目的如下：
 
+- **固定工具栏**：提供更多直达入口，并实时呈现当前格式状态；
+- **浮动工具栏**：缩短光标移动距离，方便选中文本后快速应用常用格式。
 
-<img width="48" alt="Algolia-mark-square-white" src="https://github.com/user-attachments/assets/6ccad04a-9589-4965-b6a1-d5cb1f4f9e94" />
+#### 2.2 格式刷
 
-[Algolia](https://www.algolia.com/) for providing full-text search to the docs.
+在固定工具栏中新增**格式刷**功能，用于快速复制与应用行内文本格式。
 
+> 注：按常见文档编辑习惯，格式刷仅复制行内样式，不会作用于块级节点（如折叠块）与超链接。
+
+#### 2.3 文字颜色与背景颜色增强
+
+- 将文字颜色与背景高亮入口分离，图标入口记录上次应用的属性以快速应用
+- 下拉菜单中扩展默认色卡数量，并支持自定义颜色选择和记录；
+- 优化浅色/深色主题下的颜色显示效果。
+
+#### 2.4 引用块默认文字颜色
+
+引用块默认应用灰色文字样式，增强引用内容与正文的视觉区分度，不影响手动赋色。
+
+### 3. 阅读排版优化
+
+#### 3.1 行段间距自定义
+
+在工作区设置中新增内容排版选项，支持自定义全局行间距与段间距，提升长文阅读舒适度：
+
+- **行间距可选**：`1.5`、`1.65`、`1.8`、`2`
+- **段间距可选**：`0.25`、`0.5`、`0.75`、`1`
+
+#### 3.2 折叠块间距微调
+
+调整了折叠块的上下外边距与内容区对齐方式，折叠块现在不再那么疏离了。
+
+### 4. 自定义模板功能（Non-EE）
+
+为在社区版中提供轻量的文档复用能力，Docmost-LL 实现了一套与官方企业版（EE）解耦的**自定义模板**功能（基于工作区/空间维度的母本复制机制）：
+
+- **合规边界**：自定义模板的前后端核心逻辑与界面组件均独立实现于社区版非 EE 模块中，未修改、未复制、亦未调用 `ee` 目录下的专有模板组件。若仍存在任何许可证合规疑虑，请在 Issue 提出告知移除或调整。
+- **模式切换**：在「设置 → 偏好设置 → 使用自定义模板」中可与官方模板入口互斥切换（两者数据不互通）；当「隐藏付费许可证功能」开启且关闭自定义模板时，所有模板的入口均会隐藏。
+- **全局模板与空间模板**：
+  - 全局模板在所有空间可见，空间模板仅所属空间可见；
+  - 可在首页「模板」页面统一浏览、筛选并调整模板的所属空间。
+- **创建与使用**：
+  - 支持在模板页面新建模板并指定归属空间，支持模板变量表单；
+  - 新建空白页面时的快速入口，以及页面右上角菜单中的「使用模板」，均支持弹窗浏览、预览与应用；
+  - 当目标页面已有内容时，应用模板前会弹出二次覆盖确认提示。
+
+### 5. 页面自定义图标
+
+重构页面图标选择器，调整了原有的表情符号内容，新增内置矢量图标库与自定义图片图标管理能力：
+
+- **表情符号调整**：立体 emoji 触发了我的小红书 ptsd，所以换成 Twemoji 了。
+- **内置图标库**：
+  - 内置 **Remix Icon**（支持 `Line` / `Fill` 两种风格与按需懒加载）；
+  - 预留了图标集扩展位，可参考 `scripts/generate-document-icon-data.mjs` 自行增补或替换图标集。
+- **自定义图标上传与管理**：
+  - 支持上传 PNG、JPG、WebP、SVG 格式图片（最大 5MB），自动压缩为 `256×256` 图标；
+  - 支持自定义图标的拖拽排序、重命名（搜索筛选）、删除与自定义分类管理；
+  - 支持引用感知的异步回收机制：已有页面引用时不会丢失显示，无引用后自动清理。
+- **选择器交互优化**：
+  - 拆分为「表情符号 / 图标 / 自定义 / 上传」四个页签，内置分类导航与搜索；
+  - 优化常用图标展示（保留最近 2 行，重复选择自动置顶）；
+  - 切换图标后保持弹窗开启以实时预览效果，点击空白处关闭，分类栏支持滚轮横向滚动与拖拽。
+
+## 快速开始
+
+部署与运行方式与官方 [Docmost](https://docmost.com/docs) 保持一致。
+
+## 上游同步策略
+
+- 通常在 Docmost 官方新版本发布后的一周内进行同步与适配（不保证即时同步）；
+- 两个版本之间原则上仅同步 P0 修复。
+
+## 许可证与第三方署名
+
+- **主项目许可证**：本项目基于 [Docmost](https://github.com/docmost/docmost) 社区版进行二次开发，新增及修改的社区代码遵循 **GNU Affero General Public License v3.0 (AGPL-3.0)** 许可证，详见 [LICENSE](./LICENSE)。
+- **上游企业版目录边界**：仓库中原本存在的 `ee/` 目录（如 `apps/client/src/ee/`、`packages/ee/`）原样保留上游版权与 `Docmost Enterprise License`，本项目未对其做任何修改、复制或越权调用。
+- **第三方资源署名**：
+  - [Remix Icon](https://remixicon.com/)：内置矢量图标集，遵循 **Apache License 2.0** 许可证。
+  - [Twemoji](https://github.com/jdecked/twemoji)：内置 Emoji 字体资源，图形遵循 **CC-BY 4.0** 许可证。

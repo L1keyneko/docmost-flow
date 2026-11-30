@@ -1,0 +1,57 @@
+# Docmost-LL 本地开发预览用的镜像构建文件
+#
+# 将「依赖安装」放在「源码复制」之前，复用依赖层，减少重建时间。
+#
+# 注意：deps 阶段用了 BuildKit 的 cache mount，请使用 `docker compose build`
+# 裸 `docker build` 会报错 unknown flag: --mount。
+
+FROM node:26-slim AS base
+
+RUN npm install -g pnpm@12.21.0 && npm cache clean --force
+
+FROM base AS deps
+
+WORKDIR /app
+
+# 先复制依赖解析相关文件，最大化利用构建缓存
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
+COPY apps/client/package.json ./apps/client/package.json
+COPY apps/server/package.json ./apps/server/package.json
+COPY packages/base-formula/package.json ./packages/base-formula/package.json
+COPY packages/editor-ext/package.json ./packages/editor-ext/package.json
+
+# 默认走官方 npm 源；镜像源加速，请在 .dev/.env.local 中设置 NPM_REGISTRY
+ARG NPM_REGISTRY=https://registry.npmjs.org/
+
+# 复用 BuildKit pnpm store 缓存以加速多次构建。
+RUN --mount=type=cache,id=docmost-pnpm-store,target=/root/.local/share/pnpm/store \
+    printf 'registry=%s\n' "$NPM_REGISTRY" > /root/.npmrc && \
+    pnpm install --frozen-lockfile
+
+FROM deps AS builder
+
+COPY . .
+
+RUN NX_DAEMON=false pnpm build
+
+FROM base AS runtime
+
+ENV NODE_ENV=production
+ENV NODE_OPTIONS=--no-webstorage
+
+WORKDIR /app
+
+COPY --from=builder --chown=node:node /app /app
+
+RUN mkdir -p /app/data/storage && chown -R node:node /app/data
+
+USER node
+
+WORKDIR /app/apps/server
+
+VOLUME ["/app/data/storage"]
+
+EXPOSE 3000
+
+CMD ["node", "dist/main"]

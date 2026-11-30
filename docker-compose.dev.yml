@@ -1,0 +1,99 @@
+# Docmost-LL 本地开发预览编排
+#
+# 从本地源码构建镜像，方便开发调试与功能预览。
+#
+#   bash .dev/preview.sh up
+#   bash .dev/preview.sh rebuild
+#   bash .dev/preview.sh down
+#
+# 可选：在 .dev/.env.local 或根目录 .env 中覆盖 APP_PORT、APP_URL、NPM_REGISTRY、TZ 等变量。
+
+name: docmost-ll-preview
+
+services:
+  docmost:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org/}
+    image: docmost-ll-preview:latest
+    container_name: docmost-ll-preview-app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      APP_SECRET: ${APP_SECRET:-docmost-ll-local-preview-only-secret-change-me-0123456789}
+      DATABASE_URL: postgresql://docmost:${DB_PASSWORD:-docmost}@db:5432/docmost
+      REDIS_URL: redis://redis:6379
+      # 需要邮件（邀请成员、找回密码）时打开下面的开关并补充 SMTP 配置
+      # MAIL_DRIVER: smtp
+      # MAIL_FROM_ADDRESS: docmost@example.com
+      # MAIL_FROM_NAME: Docmost-LL
+      # SMTP_HOST: smtp.example.com
+      # SMTP_PORT: "587"
+      # SMTP_USERNAME: ""
+      # SMTP_PASSWORD: ""
+      # SMTP_SECURE: "false"
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    restart: unless-stopped
+    volumes:
+      - docmost_ll_storage:/app/data/storage
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\"",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  db:
+    image: postgres:18
+    container_name: docmost-ll-preview-db
+    environment:
+      POSTGRES_DB: docmost
+      POSTGRES_USER: docmost
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-docmost}
+      TZ: ${TZ:-UTC}
+    restart: unless-stopped
+    volumes:
+      - docmost_ll_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docmost -d docmost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:8
+    container_name: docmost-ll-preview-redis
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
+    restart: unless-stopped
+    volumes:
+      - docmost_ll_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  docmost_ll_storage:
+  docmost_ll_db_data:
+  docmost_ll_redis_data:

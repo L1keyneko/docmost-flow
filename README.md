@@ -11,6 +11,33 @@
 - `v<upstream>`：对应所基于的 Docmost 官方发行版本；
 - `-ll.<n>`：基于该上游版本的 Docmost-LL 修订序号。
 
+## 快速开始
+
+### 常规部署
+
+与官方 [Docmost](https://docmost.com/docs) 保持一致。
+
+### 本地预览（开发调试）
+
+内置基于 Docker Compose 的本地源码一键构建预览脚本（`Dockerfile.dev`、`docker-compose.dev.yml`、`.dev/preview.sh`），支持快速构建并启动完整的「应用 + PostgreSQL + Redis」环境，详见 [.dev/README.md](./.dev/README.md)。
+
+常用指令如下：
+
+```bash
+bash .dev/preview.sh up        # 构建本地源码镜像并启动预览
+bash .dev/preview.sh rebuild   # 修改代码后快速重建并重启
+bash .dev/preview.sh down      # 停止并保留数据卷
+```
+
+如需自定义本地端口、时区或 npm 镜像源，可在本地创建 `.dev/.env.local` 进行覆盖：
+
+```txt
+APP_PORT=3000
+APP_URL=http://localhost:3000
+NPM_REGISTRY=https://mirrors.cloud.tencent.com/npm/
+TZ=Asia/Shanghai
+```
+
 ## 衍生特性
 
 ### 1. 付费许可证功能入口隐藏
@@ -99,10 +126,6 @@ Docmost 社区版默认仍会展示部分仅在付费许可证下可用的界面
   - 拆分为「表情符号 / 图标 / 自定义 / 上传」四个页签，内置分类导航与搜索；
   - 优化常用图标展示（保留最近 2 行，重复选择自动置顶）；
   - 切换图标后保持弹窗开启以实时预览效果，点击空白处关闭，分类栏支持滚轮横向滚动与拖拽。
-
-## 快速开始
-
-部署与运行方式与官方 [Docmost](https://docmost.com/docs) 保持一致。
 
 ## 上游同步策略
 

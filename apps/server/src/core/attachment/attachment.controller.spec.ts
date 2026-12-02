@@ -231,6 +231,7 @@ describe.each([
       auditService as any,
       templateRepo as any,
       spaceMemberRepo as any,
+      {} as any,
       moduleRef as any,
       {} as any,
     );

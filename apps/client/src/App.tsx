@@ -11,6 +11,10 @@ import { useTranslation } from "react-i18next";
 import { useRedirectToCloudSelect } from "@/ee/hooks/use-redirect-to-cloud-select.tsx";
 import { useTrackOrigin } from "@/hooks/use-track-origin";
 import AnnouncementBanners from "@/ee/announcement/components/announcement-banners.tsx";
+import {
+  TemplateEditorRoute,
+  TemplateListRoute,
+} from "@/extensions/template/pages/templates-route";
 
 
 const SetupWorkspace = lazyWithPrefetch(() => import("@/pages/auth/setup-workspace.tsx"));
@@ -84,10 +88,6 @@ const VerifiedPages = lazyWithPrefetch(
 );
 const Announcements = lazyWithPrefetch(
   () => import("@/ee/announcement/pages/announcements"),
-);
-const TemplateList = lazyWithPrefetch(() => import("@/ee/template/pages/template-list"));
-const TemplateEditor = lazyWithPrefetch(
-  () => import("@/ee/template/pages/template-editor"),
 );
 const FavoritesPage = lazyWithPrefetch(() => import("@/pages/favorites/favorites-page"));
 const UserProfilePage = lazyWithPrefetch(() => import("@/pages/user/user-profile-page"));
@@ -199,10 +199,10 @@ export default function App() {
           <Route path={"/favorites"} element={<FavoritesPage />} />
           <Route path={"/people/:userId"} element={<UserProfilePage />} />
           <Route path={"/labels/:labelName"} element={<LabelPage />} />
-          <Route path={"/templates"} element={<TemplateList />} />
+          <Route path={"/templates"} element={<TemplateListRoute />} />
           <Route
             path={"/templates/:templateId"}
-            element={<TemplateEditor />}
+            element={<TemplateEditorRoute />}
           />
           <Route path={"/s/:spaceSlug"} element={<SpaceHome />} />
           <Route path={"/s/:spaceSlug/trash"} element={<SpaceTrash />} />

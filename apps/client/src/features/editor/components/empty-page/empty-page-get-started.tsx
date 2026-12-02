@@ -20,13 +20,21 @@ import {
 } from "@/features/editor/atoms/editor-atoms";
 import { useHasFeature } from "@/ee/hooks/use-feature";
 import { Feature } from "@/ee/features";
-import { ITemplate, type TemplateVariableValues } from "@/ee/template/types/template.types";
-import { applyTemplate } from "@/ee/template/services/template-service.ts";
-import { applyTemplateToPage } from "@/ee/template/template.utils";
+import type { CustomTemplate } from "@/extensions/template/types/custom-template.types";
+import { applyTemplateToPage } from "@/extensions/template/template.utils";
+import { useCustomTemplates } from "@/extensions/template/use-custom-templates";
+import { applyTemplate as applyOfficialTemplate } from "@/ee/template/services/template-service";
+import type {
+  ITemplate as OfficialTemplate,
+  TemplateVariableValues as OfficialTemplateVariableValues,
+} from "@/ee/template/types/template.types";
 import { isBetaBaseForms } from "@/lib/config.ts";
 import classes from "./empty-page-get-started.module.css";
 
-const TemplatePickerModal = lazy(
+const CustomTemplatePickerModal = lazy(
+  () => import("@/extensions/template/components/template-picker-modal"),
+);
+const OfficialTemplatePickerModal = lazy(
   () => import("@/ee/template/components/template-picker-modal"),
 );
 
@@ -46,7 +54,8 @@ export function EmptyPageGetStarted({
   const titleEditor = useAtomValue(titleEditorAtom);
   const isSynced = useAtomValue(yjsSyncedAtom);
   const hasBases = useHasFeature(Feature.BASES);
-  const hasTemplates = useHasFeature(Feature.TEMPLATES);
+  const hasOfficialTemplates = useHasFeature(Feature.TEMPLATES);
+  const customTemplates = useCustomTemplates();
   const convertMutation = useConvertPageToBaseMutation();
   const [
     templatePickerOpened,
@@ -66,9 +75,31 @@ export function EmptyPageGetStarted({
     };
   }, [editor]);
 
-  const handleUseTemplate = async (
-    selected: ITemplate,
-    variableValues?: TemplateVariableValues,
+  const handleUseCustomTemplate = async (template: CustomTemplate) => {
+    if (!editor || editor.isDestroyed || !titleEditor || titleEditor.isDestroyed) {
+      return false;
+    }
+    if (!editor.isEmpty) {
+      notifications.show({
+        message: t("This page is no longer empty"),
+        color: "red",
+      });
+      return false;
+    }
+
+    if (!applyTemplateToPage(editor, titleEditor, template)) {
+      notifications.show({
+        message: t("This page is no longer empty"),
+        color: "red",
+      });
+      return false;
+    }
+    return true;
+  };
+
+  const handleUseOfficialTemplate = async (
+    template: OfficialTemplate,
+    variableValues?: OfficialTemplateVariableValues,
   ) => {
     if (!editor || editor.isDestroyed || !titleEditor || titleEditor.isDestroyed) {
       return false;
@@ -81,22 +112,22 @@ export function EmptyPageGetStarted({
       return false;
     }
 
-    let template: ITemplate;
+    let templateToApply: OfficialTemplate;
     try {
-      template = await applyTemplate({ template: selected, pageId, variableValues });
-    } catch (error) {
+      templateToApply = await applyOfficialTemplate({
+        template,
+        pageId,
+        variableValues,
+      });
+    } catch {
       notifications.show({
-        message: t(error.response?.data?.message || "Failed to load template"),
+        message: t("Failed to load template"),
         color: "red",
       });
       return false;
     }
 
-    if (editor.isDestroyed || titleEditor.isDestroyed) {
-      return false;
-    }
-
-    if (!applyTemplateToPage(editor, titleEditor, template)) {
+    if (!applyTemplateToPage(editor, titleEditor, templateToApply)) {
       notifications.show({
         message: t("This page is no longer empty"),
         color: "red",
@@ -150,7 +181,7 @@ export function EmptyPageGetStarted({
             : []),
         ]
       : []),
-    ...(hasTemplates
+    ...(customTemplates || hasOfficialTemplates
       ? [
           {
             key: "template",
@@ -197,15 +228,24 @@ export function EmptyPageGetStarted({
         </div>
       )}
 
-      {hasTemplates && templatePickerOpened && (
+      {templatePickerOpened && (
         <ErrorBoundary fallbackRender={() => null}>
           <Suspense fallback={null}>
-            <TemplatePickerModal
-              opened={templatePickerOpened}
-              onClose={closeTemplatePicker}
-              initialSpaceId={spaceId}
-              onUse={handleUseTemplate}
-            />
+            {customTemplates ? (
+              <CustomTemplatePickerModal
+                opened={templatePickerOpened}
+                onClose={closeTemplatePicker}
+                initialSpaceId={spaceId}
+                onUse={handleUseCustomTemplate}
+              />
+            ) : (
+              <OfficialTemplatePickerModal
+                opened={templatePickerOpened}
+                onClose={closeTemplatePicker}
+                initialSpaceId={spaceId}
+                onUse={handleUseOfficialTemplate}
+              />
+            )}
           </Suspense>
         </ErrorBoundary>
       )}

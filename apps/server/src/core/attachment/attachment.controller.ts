@@ -63,6 +63,7 @@ import {
 import WorkspaceAbilityFactory from '../casl/abilities/workspace-ability.factory';
 import { PageRepo } from '@docmost/db/repos/page/page.repo';
 import { TemplateRepo } from '@docmost/db/repos/template/template.repo';
+import { TemplateService } from '../template/template.service';
 import { SpaceMemberRepo } from '@docmost/db/repos/space/space-member.repo';
 import { AttachmentRepo } from '@docmost/db/repos/attachment/attachment.repo';
 import { WorkspaceRepo } from '@docmost/db/repos/workspace/workspace.repo';
@@ -105,6 +106,7 @@ export class AttachmentController {
     @Inject(AUDIT_SERVICE) private readonly auditService: IAuditService,
     private readonly templateRepo: TemplateRepo,
     private readonly spaceMemberRepo: SpaceMemberRepo,
+    private readonly templateService: TemplateService,
     private readonly moduleRef: ModuleRef,
     private readonly workspaceRepo: WorkspaceRepo,
   ) {}
@@ -930,15 +932,34 @@ export class AttachmentController {
       TemplateAccessModule = require('./../../ee/template/services/template-access.service');
     } catch (err) {
       this.logger.debug(
-        'Template module requested but EE module not bundled in this build',
+        'Template EE module not bundled in this build, using the community implementation',
       );
-      throw new NotFoundException('Template not found');
+      return this.templateService.findEditableTemplate(
+        templateId,
+        user,
+        workspace,
+      );
     }
 
-    const templateAccessService = this.moduleRef.get(
-      TemplateAccessModule.TemplateAccessService,
-      { strict: false },
-    );
+    let templateAccessService: any;
+    try {
+      templateAccessService = this.moduleRef.get(
+        TemplateAccessModule.TemplateAccessService,
+        { strict: false },
+      );
+    } catch {
+      // The EE module is present but its provider is not registered in this build.
+      templateAccessService = undefined;
+    }
+
+    if (!templateAccessService?.findEditableTemplate) {
+      return this.templateService.findEditableTemplate(
+        templateId,
+        user,
+        workspace,
+      );
+    }
+
     return templateAccessService.findEditableTemplate(
       templateId,
       user,

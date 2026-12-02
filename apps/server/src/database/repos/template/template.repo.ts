@@ -14,6 +14,8 @@ import { ExpressionBuilder, sql } from 'kysely';
 import { DB } from '@docmost/db/types/db';
 import { jsonObjectFrom } from 'kysely/helpers/postgres';
 
+export type TemplateScope = 'all' | 'workspace' | 'space' | 'mine';
+
 @Injectable()
 export class TemplateRepo {
   private baseFields: Array<keyof Template> = [
@@ -109,6 +111,108 @@ export class TemplateRepo {
     });
   }
 
+  /**
+   * Template library listing used by the template page and the template picker.
+   * `scope` selects the library tab: all accessible templates, workspace
+   * templates, templates of a single space, or templates created by the user.
+   */
+  async findTemplatesForLibrary(
+    workspaceId: string,
+    userId: string,
+    accessibleSpaceIds: string[],
+    pagination: PaginationOptions,
+    opts?: { scope?: TemplateScope; spaceId?: string },
+  ) {
+    const scope = opts?.scope ?? 'all';
+
+    let query = this.db
+      .selectFrom('templates')
+      .select(this.baseFields)
+      .select((eb) => [
+        this.withCreator(eb),
+        this.withLastUpdatedBy(eb),
+      ])
+      .where('workspaceId', '=', workspaceId);
+
+    const accessibleSpacesFilter = (eb: ExpressionBuilder<DB, 'templates'>) =>
+      eb.or([
+        eb('spaceId', 'is', null),
+        ...(accessibleSpaceIds.length > 0
+          ? [eb('spaceId', 'in', accessibleSpaceIds)]
+          : []),
+      ]);
+
+    if (scope === 'workspace') {
+      query = query.where('spaceId', 'is', null);
+    } else if (scope === 'space') {
+      if (!opts?.spaceId || !accessibleSpaceIds.includes(opts.spaceId)) {
+        query = query.where(sql<boolean>`false`);
+      } else {
+        query = query.where('spaceId', '=', opts.spaceId);
+      }
+    } else if (scope === 'mine') {
+      query = query
+        .where('creatorId', '=', userId)
+        .where((eb) => accessibleSpacesFilter(eb));
+    } else if (opts?.spaceId) {
+      if (!accessibleSpaceIds.includes(opts.spaceId)) {
+        query = query.where(sql<boolean>`false`);
+      } else {
+        query = query.where((eb) =>
+          eb.or([eb('spaceId', 'is', null), eb('spaceId', '=', opts.spaceId)]),
+        );
+      }
+    } else {
+      query = query.where((eb) => accessibleSpacesFilter(eb));
+    }
+
+    if (pagination.query) {
+      const searchTerm = `%${pagination.query}%`;
+      query = query.where((eb) =>
+        eb.or([
+          eb(sql`f_unaccent(title)`, 'ilike', sql`f_unaccent(${searchTerm})`),
+          eb(
+            sql`f_unaccent(description)`,
+            'ilike',
+            sql`f_unaccent(${searchTerm})`,
+          ),
+        ]),
+      );
+    }
+
+    // The "Created by me" tab is ordered by creation time, every other tab by
+    // the last update so recently edited templates come first.
+    if (scope === 'mine') {
+      return executeWithCursorPagination(query, {
+        perPage: pagination.limit,
+        cursor: pagination.cursor,
+        beforeCursor: pagination.beforeCursor,
+        fields: [
+          { expression: 'createdAt', direction: 'desc' },
+          { expression: 'id', direction: 'desc' },
+        ],
+        parseCursor: (cursor) => ({
+          createdAt: new Date(cursor.createdAt),
+          id: cursor.id,
+        }),
+      });
+    }
+
+    return executeWithCursorPagination(query, {
+      perPage: pagination.limit,
+      cursor: pagination.cursor,
+      beforeCursor: pagination.beforeCursor,
+      fields: [
+        { expression: 'updatedAt', direction: 'desc' },
+        { expression: 'id', direction: 'desc' },
+      ],
+      parseCursor: (cursor) => ({
+        updatedAt: new Date(cursor.updatedAt),
+        id: cursor.id,
+      }),
+    });
+  }
+
   async insertTemplate(
     insertableTemplate: InsertableTemplate,
     trx?: KyselyTransaction,
@@ -160,5 +264,14 @@ export class TemplateRepo {
         .select(['users.id', 'users.name', 'users.avatarUrl'])
         .whereRef('users.id', '=', 'templates.creatorId'),
     ).as('creator');
+  }
+
+  withLastUpdatedBy(eb: ExpressionBuilder<DB, 'templates'>) {
+    return jsonObjectFrom(
+      eb
+        .selectFrom('users')
+        .select(['users.id', 'users.name', 'users.avatarUrl'])
+        .whereRef('users.id', '=', 'templates.lastUpdatedById'),
+    ).as('lastUpdatedBy');
   }
 }

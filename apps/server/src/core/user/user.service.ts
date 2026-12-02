@@ -61,6 +61,10 @@ export class UserService {
         updateUserDto.editorFloatingToolbar;
     }
 
+    if (typeof updateUserDto.useCustomTemplates !== 'undefined') {
+      preferenceUpdates.useCustomTemplates = updateUserDto.useCustomTemplates;
+    }
+
     if (typeof updateUserDto.hidePaidFeatures !== 'undefined') {
       preferenceUpdates.hidePaidFeatures = updateUserDto.hidePaidFeatures;
     }

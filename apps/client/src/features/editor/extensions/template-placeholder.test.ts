@@ -18,8 +18,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   applyTemplateToPage,
   withoutUploadPlaceholders,
-} from "@/ee/template/template.utils";
-import type { ITemplate } from "@/ee/template/types/template.types";
+} from "@/extensions/template/template.utils";
+import type { CustomTemplate } from "@/extensions/template/types/custom-template.types";
 import { TemplatePlaceholder } from "./template-placeholder";
 import { MarkdownClipboard } from "./markdown-clipboard";
 
@@ -72,7 +72,7 @@ describe("template placeholder", () => {
     const template = {
       title: "Handoff",
       content: withoutUploadPlaceholders(author.getJSON()),
-    } as ITemplate;
+    } as CustomTemplate;
 
     expect(applyTemplateToPage(page, title, template)).toBe(true);
     expect(page.getJSON()).toEqual(author.getJSON());

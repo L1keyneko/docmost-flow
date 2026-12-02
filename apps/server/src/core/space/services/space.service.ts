@@ -368,8 +368,22 @@ export class SpaceService {
       throw new NotFoundException('Space not found');
     }
 
+    const spaceTemplates = await this.db
+      .selectFrom('templates')
+      .select('id')
+      .where('spaceId', '=', spaceId)
+      .where('workspaceId', '=', workspaceId)
+      .execute();
+
+    // Templates belonging to this space are cascade-deleted via templates.space_id FK.
     await this.spaceRepo.deleteSpace(spaceId, workspaceId);
     await this.attachmentQueue.add(QueueJob.DELETE_SPACE_ATTACHMENTS, space);
+
+    for (const template of spaceTemplates) {
+      await this.attachmentQueue.add(QueueJob.DELETE_TEMPLATE_ATTACHMENTS, {
+        templateId: template.id,
+      });
+    }
 
     this.auditService.log({
       event: AuditEvent.SPACE_DELETED,

@@ -20,6 +20,7 @@ import { AuditContextMiddleware } from '../common/middlewares/audit-context.midd
 import { ShareModule } from './share/share.module';
 import { PublicSpaceModule } from './public-space/public-space.module';
 import { LabelModule } from './label/label.module';
+import { TemplateModule } from './template/template.module';
 import { NotificationModule } from './notification/notification.module';
 import { WatcherModule } from './watcher/watcher.module';
 import { IntegrationModule } from './integration/integration.module';
@@ -47,6 +48,7 @@ import { ClsMiddleware } from 'nestjs-cls';
     ShareModule,
     PublicSpaceModule,
     LabelModule,
+    TemplateModule,
     NotificationModule,
     WatcherModule,
     IntegrationModule,

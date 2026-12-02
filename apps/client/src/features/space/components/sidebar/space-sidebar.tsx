@@ -30,7 +30,7 @@ import classes from "./space-sidebar.module.css";
 import React from "react";
 import { useAtom } from "jotai";
 import { useTreeMutation } from "@/features/page/tree/hooks/use-tree-mutation.ts";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import clsx from "clsx";
 import { useDisclosure } from "@mantine/hooks";
 import SpaceSettingsModal from "@/features/space/components/settings-modal.tsx";
@@ -54,14 +54,22 @@ import {
 import { mobileSidebarAtom } from "@/components/layouts/global/hooks/atoms/sidebar-atom.ts";
 import { useToggleSidebar } from "@/components/layouts/global/hooks/hooks/use-toggle-sidebar.ts";
 import { searchSpotlight } from "@/features/search/constants";
-const TemplatePickerModal = React.lazy(
+const OfficialTemplatePickerModal = React.lazy(
   () => import("@/ee/template/components/template-picker-modal"),
 );
-import { useHasFeature } from "@/ee/hooks/use-feature";
-import { useUpgradeLabel } from "@/ee/hooks/use-upgrade-label";
-import { Feature } from "@/ee/features";
+const CustomTemplatePickerModal = React.lazy(
+  () => import("@/extensions/template/components/template-picker-modal"),
+);
 import { useExportDisabled } from "@/ee/security/hooks/use-export-disabled.ts";
 import { ErrorBoundary } from "react-error-boundary";
+import { useCreatePageMutation } from "@/features/page/queries/page-query";
+import { buildPageUrl } from "@/features/page/page.utils";
+import { resolveStaticTemplateContent } from "@/extensions/template/template.utils";
+import { useCustomTemplates } from "@/extensions/template/use-custom-templates";
+import { useHasFeature } from "@/ee/hooks/use-feature";
+import { Feature } from "@/ee/features";
+import { useUpgradeLabel } from "@/ee/hooks/use-upgrade-label";
+import type { CustomTemplate } from "@/extensions/template/types/custom-template.types";
 
 export function SpaceSidebar() {
   const { t } = useTranslation();
@@ -261,6 +269,9 @@ function SpaceMenu({
     templatePickerOpened,
     { open: openTemplatePicker, close: closeTemplatePicker },
   ] = useDisclosure(false);
+  const navigate = useNavigate();
+  const createPageMutation = useCreatePageMutation();
+  const customTemplates = useCustomTemplates();
   const hasTemplates = useHasFeature(Feature.TEMPLATES);
   const upgradeLabel = useUpgradeLabel();
   const { exportDisabled, exportDisabledLabel } = useExportDisabled(spaceSlug);
@@ -289,6 +300,25 @@ function SpaceMenu({
       unwatchMutation.mutate(spaceId);
     } else {
       watchMutation.mutate(spaceId);
+    }
+  };
+
+  const handleUseTemplate = async (template: CustomTemplate) => {
+    try {
+      const page = await createPageMutation.mutateAsync({
+        title: template.title,
+        icon: template.icon,
+        spaceId,
+        content: resolveStaticTemplateContent(template),
+        format: "json",
+      } as any);
+      closeTemplatePicker();
+      if (page?.slugId && spaceSlug) {
+        navigate(buildPageUrl(spaceSlug, page.slugId, page.title));
+      }
+      return true;
+    } catch {
+      return false;
     }
   };
 
@@ -336,21 +366,32 @@ function SpaceMenu({
           {canManagePages && (
             <>
               <Menu.Divider />
-              <Tooltip
-                label={upgradeLabel}
-                disabled={hasTemplates}
-                position="right"
-                withArrow
-              >
+              {customTemplates ? (
                 <Menu.Item
-                  onClick={hasTemplates ? openTemplatePicker : undefined}
+                  onClick={openTemplatePicker}
                   leftSection={<IconTemplate size={16} />}
-                  data-disabled={!hasTemplates || undefined}
-                  aria-disabled={!hasTemplates || undefined}
                 >
                   {t("Templates")}
                 </Menu.Item>
-              </Tooltip>
+              ) : (
+                <Tooltip
+                  label={upgradeLabel}
+                  disabled={hasTemplates}
+                  position="right"
+                  withArrow
+                >
+                  <Menu.Item
+                    onClick={
+                      hasTemplates ? openTemplatePicker : undefined
+                    }
+                    leftSection={<IconTemplate size={16} />}
+                    data-disabled={!hasTemplates || undefined}
+                    aria-disabled={!hasTemplates || undefined}
+                  >
+                    {t("Templates")}
+                  </Menu.Item>
+                </Tooltip>
+              )}
             </>
           )}
 
@@ -419,17 +460,31 @@ function SpaceMenu({
         </>
       )}
 
-      {hasTemplates && templatePickerOpened && (
-        <ErrorBoundary fallbackRender={() => null}>
-          <React.Suspense fallback={null}>
-            <TemplatePickerModal
-              opened={templatePickerOpened}
-              onClose={closeTemplatePicker}
-              initialSpaceId={spaceId}
-            />
-          </React.Suspense>
-        </ErrorBoundary>
-      )}
+      {customTemplates
+        ? templatePickerOpened && (
+            <ErrorBoundary fallbackRender={() => null}>
+              <React.Suspense fallback={null}>
+                <CustomTemplatePickerModal
+                  opened={templatePickerOpened}
+                  onClose={closeTemplatePicker}
+                  initialSpaceId={spaceId}
+                  onUse={handleUseTemplate}
+                />
+              </React.Suspense>
+            </ErrorBoundary>
+          )
+        : hasTemplates &&
+          templatePickerOpened && (
+            <ErrorBoundary fallbackRender={() => null}>
+              <React.Suspense fallback={null}>
+                <OfficialTemplatePickerModal
+                  opened={templatePickerOpened}
+                  onClose={closeTemplatePicker}
+                  initialSpaceId={spaceId}
+                />
+              </React.Suspense>
+            </ErrorBoundary>
+          )}
     </>
   );
 }

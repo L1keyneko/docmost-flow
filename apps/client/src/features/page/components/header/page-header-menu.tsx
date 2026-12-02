@@ -16,6 +16,7 @@ import {
   IconPrinter,
   IconStar,
   IconStarFilled,
+  IconTemplate,
   IconTrash,
   IconWifiOff,
 } from "@tabler/icons-react";
@@ -67,6 +68,11 @@ import {
 } from "@/features/page/queries/watcher-query";
 import { useExportDisabled } from "@/ee/security/hooks/use-export-disabled.ts";
 import { usePrintBlockReason } from "@/ee/security/hooks/use-disable-print.ts";
+import { modals } from "@mantine/modals";
+import TemplatePickerModal from "@/extensions/template/components/template-picker-modal";
+import { resolveStaticTemplateContent } from "@/extensions/template/template.utils";
+import { useCustomTemplates } from "@/extensions/template/use-custom-templates";
+import type { CustomTemplate } from "@/extensions/template/types/custom-template.types";
 
 interface PageHeaderMenuProps {
   readOnly?: boolean;
@@ -186,9 +192,14 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
     { open: openPresentationModal, close: closePresentationModal },
   ] = useDisclosure(false);
   const [
+    templatePickerOpened,
+    { open: openTemplatePicker, close: closeTemplatePicker },
+  ] = useDisclosure(false);
+  const [
     verificationOpened,
     { open: openVerificationModal, close: closeVerificationModal },
   ] = useDisclosure(false);
+  const customTemplates = useCustomTemplates();
   const [pageEditor] = useAtom(pageEditorAtom);
   const pageUpdatedAt = useTimeAgo(page?.updatedAt);
   const favoriteIds = useFavoriteIds("page", page?.spaceId);
@@ -240,6 +251,49 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
         : null;
     setPresentationContent(liveContent ?? page?.content ?? null);
     openPresentationModal();
+  };
+
+  const applyTemplateContent = (template: CustomTemplate) => {
+    const editor = pageEditor;
+    if (!editor || editor.isDestroyed) {
+      notifications.show({
+        message: t("Editor is not ready. Please try again."),
+        color: "red",
+      });
+      return false;
+    }
+
+    const apply = () => {
+      editor
+        .chain()
+        .clearContent()
+        .setContent(resolveStaticTemplateContent(template))
+        .run();
+      editor.commands.focus("start");
+      notifications.show({ message: t("Template applied") });
+    };
+
+    if (editor.isEmpty) {
+      apply();
+      closeTemplatePicker();
+      return true;
+    }
+
+    modals.openConfirmModal({
+      title: t("Overwrite content?"),
+      children: (
+        <Text size="sm">
+          {t("The document already has content. Do you want to overwrite it?")}
+        </Text>
+      ),
+      labels: { confirm: t("Overwrite"), cancel: t("Cancel") },
+      confirmProps: { color: "red" },
+      onConfirm: () => {
+        apply();
+        closeTemplatePicker();
+      },
+    });
+    return true;
   };
 
   const handleToggleFavorite = () => {
@@ -370,6 +424,19 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
               onClick={openVerificationModal}
             />
           )}
+
+          {!readOnly && !page?.isBase && customTemplates && (
+            <>
+              <Menu.Divider />
+              <Menu.Item
+                leftSection={<IconTemplate size={16} />}
+                onClick={openTemplatePicker}
+              >
+                {t("Use template")}
+              </Menu.Item>
+            </>
+          )}
+
           <Menu.Divider />
 
           {!readOnly && (
@@ -504,6 +571,14 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
           onClose={closeVerificationModal}
         />
       )}
+
+      <TemplatePickerModal
+        opened={templatePickerOpened}
+        onClose={closeTemplatePicker}
+        initialSpaceId={page?.spaceId}
+        onUse={applyTemplateContent}
+        actionLabel={t("Use template")}
+      />
     </>
   );
 }

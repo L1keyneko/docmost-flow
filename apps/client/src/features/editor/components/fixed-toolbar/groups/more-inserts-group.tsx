@@ -281,10 +281,9 @@ export const MoreInsertsGroup: FC<Props> = ({ editor, templateMode }) => {
 
         <Menu.Divider />
         <Menu.Label>{t("Utility")}</Menu.Label>
-        {templateMode && (
+        {templateMode && editor.can().insertTemplateVariable?.() && (
           <Menu.Item
             leftSection={<IconVariable size={16} />}
-            disabled={!editor.can().insertTemplateVariable?.()}
             onClick={() => editor.commands.insertTemplateVariable()}
           >
             {t("Variable")}

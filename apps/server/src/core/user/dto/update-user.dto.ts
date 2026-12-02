@@ -33,6 +33,10 @@ export class UpdateUserDto extends PartialType(
 
   @IsOptional()
   @IsBoolean()
+  useCustomTemplates: boolean;
+
+  @IsOptional()
+  @IsBoolean()
   hidePaidFeatures: boolean;
 
   @IsOptional()

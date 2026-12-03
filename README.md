@@ -101,7 +101,7 @@ Docmost 社区版默认仍会展示部分仅在付费许可证下可用的界面
 为在社区版中提供轻量的文档复用能力，Docmost-LL 实现了一套与官方企业版（EE）解耦的**自定义模板**功能（基于工作区/空间维度的母本复制机制）：
 
 - **合规边界**：自定义模板的前后端核心逻辑与界面组件均独立实现于社区版非 EE 模块中，未修改、未复制、亦未调用 `ee` 目录下的专有模板组件。若仍存在任何许可证合规疑虑，请在 Issue 提出告知移除或调整。
-- **模式切换**：在「设置 → 偏好设置 → 使用自定义模板」中可与官方模板入口互斥切换（两者数据不互通）；当「隐藏付费许可证功能」开启且关闭自定义模板时，所有模板的入口均会隐藏。
+- **模式切换**：在「设置 → 偏好设置 → 使用自定义模板」中可与官方模板入口互斥切换（界面入口与 `/api/extensions/templates` 接口独立；底层复用社区版核心 `templates` 数据表，自定义模板读取时会将历史变量节点降级为纯文本）；当「隐藏付费许可证功能」开启且关闭自定义模板时，所有模板的入口均会隐藏。
 - **全局模板与空间模板**：
   - 全局模板在所有空间可见，空间模板仅所属空间可见；
   - 可在首页「模板」页面统一浏览、筛选并调整模板的所属空间。
@@ -136,8 +136,11 @@ Docmost 社区版默认仍会展示部分仅在付费许可证下可用的界面
 
 ## 许可证与第三方署名
 
-- **主项目许可证**：本项目基于 [Docmost](https://github.com/docmost/docmost) 社区版进行二次开发，新增及修改的社区代码遵循 **GNU Affero General Public License v3.0 (AGPL-3.0)** 许可证，详见 [LICENSE](./LICENSE)。
-- **上游企业版目录边界**：仓库中原本存在的 `ee/` 目录（如 `apps/client/src/ee/`、`packages/ee/`）原样保留上游版权与 `Docmost Enterprise License`，本项目未对其做任何修改、复制或越权调用。
+- **版权与修改声明（AGPL-3.0 §5(a)）**：
+  - 上游项目 [Docmost](https://github.com/docmost/docmost) 社区版原代码版权归 Docmost, Inc. 及上游贡献者所有，遵循 **AGPL-3.0** 许可证。
+  - 本项目（Docmost-LL）基于 Docmost 社区版进行修改与功能扩展；新增及修改的社区代码版权归 **L1keyneko & Docmost-LL contributors** 所有，遵循 **AGPL-3.0** 许可证分发，详见根目录 [LICENSE](./LICENSE)。
+- **EE 合规**：仓库中原本存在的 `apps/client/src/ee/`、`apps/server/src/ee/`、`packages/ee/`、`packages/base-formula/` 目录原样保留上游版权与 `Docmost Enterprise License`，本项目未对其做任何修改、复制或越权调用。
 - **第三方资源署名**：
-  - [Remix Icon](https://remixicon.com/)：内置矢量图标集，遵循 **Apache License 2.0** 许可证。
-  - [Twemoji](https://github.com/jdecked/twemoji)：内置 Emoji 字体资源，图形遵循 **CC-BY 4.0** 许可证。
+  - [Remix Icon](https://remixicon.com/)（通过 [`@iconify-json/ri`](https://www.npmjs.com/package/@iconify-json/ri) 与 [scripts/generate-document-icon-data.mjs](./scripts/generate-document-icon-data.mjs) 生成）：内置矢量图标集，遵循 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) 许可证。
+  - [Twemoji](https://github.com/jdecked/twemoji) / [`@sableclient/twemoji-font`](https://www.npmjs.com/package/@sableclient/twemoji-font)：内置 Emoji 字体资源，图形版权归 Twitter, Inc. 及其他贡献者所有并遵循 [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可证，字体打包代码遵循 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) 许可证；本仓库在 [emoji-font.css](./apps/client/src/styles/emoji-font.css) 中对其 `unicode-range` 做了裁剪调整。
+  - Emoji 检索元数据（[emoji-data.ts](./apps/client/src/features/page/components/document-icon-picker/data/emoji-data.ts)，通过 [scripts/generate-emoji-data.mjs](./scripts/generate-emoji-data.mjs) 生成）：源自 [`@slidoapp/emoji-mart-data`](https://www.npmjs.com/package/@slidoapp/emoji-mart-data)（基于 `emoji-mart` / `emoji-datasource`），遵循 [MIT](https://opensource.org/licenses/MIT) 许可证。

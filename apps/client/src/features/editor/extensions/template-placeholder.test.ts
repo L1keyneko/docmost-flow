@@ -17,7 +17,7 @@ import * as Y from "yjs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   applyTemplateToPage,
-  withoutUploadPlaceholders,
+  stripUploadPlaceholders,
 } from "@/extensions/template/template.utils";
 import type { CustomTemplate } from "@/extensions/template/types/custom-template.types";
 import { TemplatePlaceholder } from "./template-placeholder";
@@ -71,7 +71,7 @@ describe("template placeholder", () => {
     const title = createEditor([paragraph()]);
     const template = {
       title: "Handoff",
-      content: withoutUploadPlaceholders(author.getJSON()),
+      content: stripUploadPlaceholders(author.getJSON()),
     } as CustomTemplate;
 
     expect(applyTemplateToPage(page, title, template)).toBe(true);

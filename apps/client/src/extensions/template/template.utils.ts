@@ -73,5 +73,3 @@ export function stripUploadPlaceholders(content: JSONContent): JSONContent {
     ),
   };
 }
-
-export const withoutUploadPlaceholders = stripUploadPlaceholders;

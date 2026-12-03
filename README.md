@@ -1,6 +1,6 @@
-# Docmost-LikeyLibrary (Docmost-LL)
+# Docmost-LL
 
-**Docmost-LikeyLibrary**（简称 **Docmost-LL**）是基于开源协作式 Wiki 与文档管理平台 [Docmost](https://github.com/docmost/docmost) 的社区增强衍生版本，优化文档阅读与编辑体验。
+**Docmost-LL(LikeyLibrary)** 是基于开源协作式 Wiki 与文档管理平台 [Docmost](https://github.com/docmost/docmost) 的社区增强衍生版本，优化文档阅读与编辑体验。
 
 > 上游原版说明请参见 [README.docmost.md](./README.docmost.md)。
 
@@ -42,6 +42,8 @@ TZ=Asia/Shanghai
 
 ### 1. 付费许可证功能入口隐藏
 
+![Hide paid-license features](docs\images\hide-paid-license-features.webp)
+
 Docmost 社区版默认仍会展示部分仅在付费许可证下可用的界面入口与升级提示。Docmost-LL 在「设置 → 偏好设置」中新增了**隐藏付费许可证功能**开关（**默认开启隐藏**），隐藏入口列表如下：
 
 - **首页**
@@ -69,11 +71,15 @@ Docmost 社区版默认仍会展示部分仅在付费许可证下可用的界面
 
 #### 2.2 格式刷
 
+![Format painter](docs\images\format-painter.webp)
+
 在固定工具栏中新增**格式刷**功能，用于快速复制与应用行内文本格式。
 
 > 注：按常见文档编辑习惯，格式刷仅复制行内样式，不会作用于块级节点（如折叠块）与超链接。
 
 #### 2.3 文字颜色与背景颜色增强
+
+![Enhance text&background colors](docs\images\enhance-text-and-background-colors.webp)
 
 - 将文字颜色与背景高亮入口分离，图标入口记录上次应用的属性以快速应用
 - 下拉菜单中扩展默认色卡数量，并支持自定义颜色选择和记录；
@@ -87,6 +93,8 @@ Docmost 社区版默认仍会展示部分仅在付费许可证下可用的界面
 
 #### 3.1 行段间距自定义
 
+![Customizable line&paragraph spacing](docs\images\customizable-line-and-paragraph-spacing.webp)
+
 在工作区设置中新增内容排版选项，支持自定义全局行间距与段间距，提升长文阅读舒适度：
 
 - **行间距可选**：`1.5`、`1.65`、`1.8`、`2`
@@ -98,7 +106,10 @@ Docmost 社区版默认仍会展示部分仅在付费许可证下可用的界面
 
 ### 4. 自定义模板功能（Non-EE）
 
-为在社区版中提供轻量的文档复用能力，Docmost-LL 实现了一套与官方企业版（EE）解耦的**自定义模板**功能（基于工作区/空间维度的母本复制机制）：
+![Customs templates 1](docs\images\custom-templates-1.webp)
+![Custom templates 2](docs\images\custom-templates-2.webp)
+
+为在社区版中提供轻量的文档复用能力，Docmost-LL 实现了一套与官方企业版（EE）不同的**静态自定义模板**功能（基于工作区/空间维度的母本复制机制）：
 
 - **合规边界**：自定义模板的前后端核心逻辑与界面组件均独立实现于社区版非 EE 模块中，未修改、未复制、亦未调用 `ee` 目录下的专有模板组件。若仍存在任何许可证合规疑虑，请在 Issue 提出告知移除或调整。
 - **模式切换**：在「设置 → 偏好设置 → 使用自定义模板」中可与官方模板入口互斥切换（界面入口与 `/api/extensions/templates` 接口独立；底层复用社区版核心 `templates` 数据表，自定义模板读取时会将历史变量节点降级为纯文本）；当「隐藏付费许可证功能」开启且关闭自定义模板时，所有模板的入口均会隐藏。
@@ -108,11 +119,13 @@ Docmost 社区版默认仍会展示部分仅在付费许可证下可用的界面
 - **创建与使用**：
   - 支持在模板页面新建纯静态模板并指定归属空间
     - 创建权限：工作区管理员及以上权限可创建全局模板
-    - 功能限制：没有官方企业版的预填写表单功能，如需此功能，请使用官方版本
+    - 功能限制：**没有官方企业版的预填写表单功能**，如需此功能，请使用官方版本
   - 新建空白页面时的快速入口、空间侧栏与页面右上角菜单中的「使用模板」，均支持左右双栏弹窗浏览、按名称检索、实时预览与应用；
   - 当目标页面已有内容时，应用模板前会弹出二次覆盖确认提示。
 
 ### 5. 页面自定义图标
+
+![Custom page icon](docs\images\custom-page-icon.webp)
 
 重构页面图标选择器，调整了原有的表情符号内容，新增内置矢量图标库与自定义图片图标管理能力：
 
@@ -132,7 +145,7 @@ Docmost 社区版默认仍会展示部分仅在付费许可证下可用的界面
 ## 上游同步策略
 
 - 通常在 Docmost 官方新版本发布后的一周内进行同步与适配（不保证即时同步）；
-- 两个版本之间原则上仅同步 P0 修复。
+- 两个大版本之间原则上仅同步 P0 修复。
 
 ## 许可证与第三方署名
 

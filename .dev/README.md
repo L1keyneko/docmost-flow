@@ -1,4 +1,4 @@
-# Docmost-LL 本地源码预览（Docker）
+# Docmost-Flow 本地源码预览（Docker）
 
 从本地源码构建镜像，通过 Docker Compose 一键运行完整的「应用 + PostgreSQL 18 + Redis 8」预览环境，适合本地开发调试与二次开发验收（支持 Linux / macOS / WSL）。
 
@@ -32,8 +32,8 @@ TZ=Asia/Shanghai
 
 | 文件 | 作用 |
 | --- | --- |
-| `Dockerfile.dev` | 预览镜像用镜像，进行了本地构建优化 |
-| `docker-compose.dev.yml` | 应用 + Postgres 18 + Redis 8 的独立编排（项目名 `docmost-ll-preview`） |
+| `Dockerfile.dev` | 本地预览用 Dockerfile，针对本地构建进行了优化 |
+| `docker-compose.dev.yml` | 应用 + Postgres 18 + Redis 8 的独立编排（项目名 `docmost-flow-preview`） |
 | `.dev/preview.sh` | 上述常用命令的一键封装，自动加载 `.dev/.env.local` |
 
 ## 可配置变量
@@ -50,6 +50,6 @@ TZ=Asia/Shanghai
 ## 注意事项
 
 - `deps` 阶段使用了 BuildKit cache mount，请通过 `bash .dev/preview.sh` 或 `docker compose build` 构建；
-- 图片等上传文件存储在独立卷 `docmost-ll-preview_docmost_ll_storage` 中，`reset` 后会清空；
+- 图片等上传文件存储在独立卷 `docmost-flow-preview_docmost_flow_storage` 中，`reset` 后会清空；
 - 数据库迁移在 `NODE_ENV=production` 下由服务端自动执行；
 - 若需要实时预览的热更新，请使用原生 `pnpm dev`。

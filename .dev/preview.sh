@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Docmost-LL 本地源码构建预览一键脚本（支持 Linux / macOS / WSL）
+# Docmost-Flow 本地源码构建预览一键脚本（支持 Linux / macOS / WSL）
 #
 #   bash .dev/preview.sh up        # 首次构建本地源码镜像 + 启动
 #   bash .dev/preview.sh rebuild   # 重建 docmost 镜像 + 重启
@@ -33,12 +33,12 @@ compose() {
 case "${1:-up}" in
   up)
     compose up -d --build
-    echo "Docmost-LL 预览地址: http://localhost:${PREVIEW_PORT}"
+    echo "Docmost-Flow 预览地址: http://localhost:${PREVIEW_PORT}"
     ;;
   rebuild)
     compose build docmost
     compose up -d
-    echo "Docmost-LL 已重建并重启: http://localhost:${PREVIEW_PORT}"
+    echo "Docmost-Flow 已重建并重启: http://localhost:${PREVIEW_PORT}"
     ;;
   logs)
     compose logs -f docmost

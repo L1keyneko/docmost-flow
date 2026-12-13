@@ -1,6 +1,6 @@
 services:
   docmost:
-    image: docmost/docmost:latest
+    image: ghcr.io/l1keyneko/docmost-flow:latest
     depends_on:
       - db
       - redis

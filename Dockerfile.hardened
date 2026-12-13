@@ -42,7 +42,7 @@ RUN mkdir -p /app/data/storage
 
 # runtime image has no shell or package manager, so everything above happens in the dev variant
 FROM dhi.io/node:26-debian13
-LABEL org.opencontainers.image.source="https://github.com/docmost/docmost"
+LABEL org.opencontainers.image.source="https://github.com/L1keyneko/docmost-flow"
 
 COPY --from=installer --chown=1000:1000 /app /app
 
